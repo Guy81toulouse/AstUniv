@@ -13,7 +13,7 @@ Grille validée par Guy le 2027-01-01. Cases cochées le 2027-01-01 après véri
 - [x] `NOTICE.md` à jour : §1 Swiss Ephemeris (version 2.10.04, sha256 du zip source, offre de source AGPL, décision « garder les DLL »), §2 SQLite/NuGet, §3 CDS Verbunt & van Gent (2012), §4 droits images confirmés par Guy.
 - [x] `NOTICE-SWISS-EPHEMERIS.txt` et `LICENSE-SourceGear.sqlite3.txt` présents et copiés à côté de l'exe (vérifié dans les sorties du build isolé du 2027-01-01).
 - [x] Aucun contenu tiers restreint (Janduz, aztèque, Sabian, tonalpohualli) dans le code et les textes — grep de confirmation du 2027-01-01 : 0 occurrence dans les `.cs`/`.txt` ; retraits validés précédemment.
-- [ ] **Décision Guy** : les crédits de l'application (`AideForm.cs` §20) disent encore « Ne pas diffuser en l'état : les conditions de distribution restent à valider » → texte à mettre à jour au moment de la publication.
+- [x] Crédits de l'application (`AideForm.cs` §20) mis à jour **avant** le commit initial public (option A validée par Guy) : « AstUniv est distribué sous GNU AGPLv3… Copyright (C) 2027 Guy Ilczyn », renvoi à LICENSE/NOTICE.md et aux notices copiées à côté de l'exe (commit local 5561981, rebuild isolé 0 erreur, LICENSE + NOTICE.md bien copiés à côté de l'exe, crédits visibles au test visuel du clone).
 
 ## C. Cohérence documentaire
 - [x] `README.md` à jour (build, licence, source Swiss Ephemeris, structure du dépôt) — ajouté le 2027-01-01 (commit f32c1c4).
@@ -29,6 +29,6 @@ Grille validée par Guy le 2027-01-01. Cases cochées le 2027-01-01 après véri
 - [x] `.gitattributes` à la racine protège les octets du payload et des binaires au clone (`AstUniv/EphePayload/* -text`, `*.dll`/`*.png`/`*.ico`/`*.se1 -text`) — ajouté le 2027-01-01 après l'incident « Taille inattendue du manifeste » sur le clone public (checkout autocrlf=true) ; vérifié par re-clone : manifeste 1215 octets, 0 CR, sha `34faae3f…` = PayloadId, 6/6 fichiers critiques octet-identiques.
 
 ## E. Publication (phase 4 — feu vert séparé requis)
-- [ ] Nouveau dépôt public à historique propre : commit initial avec le périmètre validé (100 fichiers = suivis Git moins `README-LOCAL.md`, `.gitattributes` inclus, avec `LICENSE`, `NOTICE.md`, `README.md` et cette grille ; DLL swedll documentées).
-- [ ] **NI** Astro2026 rendu public, **NI** historique local poussé tel quel (les deux contiennent d'anciens fichiers sensibles dans l'historique).
-- [ ] Vérification post-publication : arbre public = périmètre validé, LICENSE/NOTICE/README présents, build possible après clone.
+- [x] Dépôt public créé à historique propre : **https://github.com/Guy81toulouse/AstUniv** — commit initial `4fb6673` (racine unique) puis correctifs `f2e4ccc` (.gitattributes) et `9f4c74e` (grille) ; 100 fichiers = suivis Git moins `README-LOCAL.md`, `.gitattributes` inclus, avec `LICENSE`, `NOTICE.md`, `README.md` et cette grille ; DLL swedll documentées. Créé le 2027-01-01 avec le feu vert de Guy (nom « AstUniv »).
+- [x] **NI** Astro2026 rendu public (toujours privé), **NI** historique local poussé tel quel : le dépôt public a été construit par copie de fichiers dans un dépôt neuf (commit racine puis correctifs snapshot), jamais par push de l'historique local.
+- [x] Vérifications post-publication faites le 2027-01-01 : arbre distant = 100 blobs dont 99/99 hashs identiques au local (+ `.gitattributes`), `LICENSE`/`NOTICE.md`/`README.md`/grille présents, scan des noms de chemins = 0 sensible, build après clone 0 erreur (DLL bin=obj), manifeste du clone octet-exact après correctif `.gitattributes` (1215 octets, 0 CR, sha `34faae3f…` = PayloadId, 6/6 fichiers critiques identiques), **test visuel Guy concluant** sur l'exe du clone corrigé.
