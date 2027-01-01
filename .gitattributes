@@ -1,0 +1,11 @@
+# AstUniv — preservation des octets exacts des donnees validees par empreinte.
+# Le payload d'ephemerides est verifie au demarrage par taille + SHA-256
+# (EpheResources.cs : ExpectedManifestBytes = 1215, PayloadId = 34faae3f…cdd).
+# Toute conversion de fins de ligne casserait cette validation : on l'interdit.
+AstUniv/EphePayload/* -text
+
+# Binaires : jamais de conversion de fins de ligne.
+*.dll -text
+*.png -text
+*.ico -text
+*.se1 -text
