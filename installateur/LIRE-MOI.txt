@@ -1,0 +1,63 @@
+INSTALLATEUR ASTUNIV — MODE D'EMPLOI
+=====================================
+
+Ce dossier fabrique AstUniv-Setup-1.5.0.exe : un installateur 64 bits,
+autonome (le .NET est embarque, rien d'autre a installer sur la machine
+cible). AstUniv est distribue sous licence GNU AGPLv3 : les fichiers
+LICENSE et NOTICE.md, a la racine du depot, sont aussi copies a cote de
+l'exe dans l'installation.
+
+AUCUNE base de donnees n'est incluse dans l'installateur. Au premier
+lancement, l'application propose de creer une base vide :
+  %LOCALAPPDATA%\AstUniv\AstUnivDB.db
+Les preferences (astuniv-preference.json) et le dossier des ephemerides
+(ephe) sont egalement crees dans %LOCALAPPDATA%\AstUniv.
+Ni l'installation, ni une mise a jour, ni la desinstallation ne touchent
+ce dossier de donnees.
+
+--------------------------------------------------------------------
+PREREQUIS (une seule fois, sur la machine qui construit)
+--------------------------------------------------------------------
+1. Inno Setup 6 (gratuit) : https://jrsoftware.org/isdl.php
+2. SDK .NET 10 (celui qui sert a compiler AstUniv).
+
+--------------------------------------------------------------------
+FABRIQUER L'INSTALLATEUR (a refaire a chaque nouvelle version)
+--------------------------------------------------------------------
+1. Double-cliquer sur construire.bat (dans ce dossier). Il enchaine :
+   - publication 64 bits dans sortie\x64 (dotnet publish, autonome) ;
+   - fabrication de l'installateur par Inno Setup.
+2. A la fin, l'installateur est ici : AstUniv-Setup-1.5.0.exe
+
+--------------------------------------------------------------------
+MONTER LE NUMERO DE VERSION
+--------------------------------------------------------------------
+Editer astuniv.iss, ligne "#define MaVersion", et mettre le nouveau
+numero (ex. "1.5.1"). Le nom du fichier installateur et AppVersion
+suivent automatiquement.
+
+--------------------------------------------------------------------
+CE QUE FAIT L'INSTALLATEUR
+--------------------------------------------------------------------
+- Installe le programme dans "Program Files\AstUniv" (des droits
+  administrateur sont demandes pendant l'installation).
+- Cree un raccourci dans le menu Demarrer, et sur le bureau si la case
+  est cochee.
+- N'inclut NI base de donnees NI manuels personnels : Manuel.pdf et
+  ManuelUtilisateur.html sont exclus meme s'ils sont presents dans le
+  dossier de publication. swedll32.dll est exclue (inutile en 64 bits).
+- Mise a jour : lancer le nouvel installateur par-dessus l'ancien ; il
+  remplace le programme et conserve les donnees du profil.
+- Desinstallation : Parametres > Applications > AstUniv > Desinstaller
+  (ou menu Demarrer > AstUniv > Desinstaller AstUniv). Les donnees de
+  %LOCALAPPDATA%\AstUniv sont conservees.
+
+--------------------------------------------------------------------
+CONTENUS DU DOSSIER
+--------------------------------------------------------------------
+- construire.bat : la recette complete, a double-cliquer.
+- astuniv.iss    : le script Inno Setup (nom, version, raccourcis...).
+- sortie\x64     : dossier de publication cree par construire.bat
+                   (supprime puis recreate a chaque construction,
+                   pas dans Git).
+- AstUniv-Setup-*.exe : l'installateur fabrique (pas dans Git).
