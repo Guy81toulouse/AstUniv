@@ -1,0 +1,46 @@
+Textes personnels du theme chinois (Ba Zi)
+==========================================
+
+Le programme conserve les calculs et les tables factuelles. Les anciennes
+interpretations integrees ont ete retirees et remplacées par un avis neutre.
+Pour ajouter vos propres textes, créez dans CE dossier :
+
+  Animaux.txt   — sections [Souris], [Boeuf], [Tigre], [Lièvre],
+                  [Dragon], [Serpent], [Cheval], [Mouton], [Singe],
+                  [Oiseau], [Chien], [Cochon]
+  Elements.txt  — sections [Bois], [Feu], [Terre], [Métal], [Eau]
+  Xiu.txt       — sections [caractere] ou [pinyin] pour les 28 demeures
+
+Format d'une section :
+
+  [Souris]
+  Votre texte ici, sur une ou plusieurs lignes.
+  La fin du texte est la ligne [ suivante ou la fin du fichier.
+
+Votre fichier prime article par article. Pour les interpretations retirees,
+l'avis neutre s'affiche en l'absence de texte personnel ; les tables
+factuelles et les calculs restent disponibles.
+
+N'y recopiez pas les anciens textes tiers : utilisez uniquement vos textes
+personnels ou des sources dont la redistribution a été validée.
+
+Encodage : UTF-8 (Notepad++ : Encodage > UTF-8).
+
+Yi King : hexagrammes
+---------------------
+
+  Hexagrammes.txt - sections [N], [N image] et [N trait K], avec N le
+  numero de l'hexagramme (1 a 64, ordre King Wen) et K le numero du
+  trait (1 a 6, du bas vers le haut) :
+
+    [1]
+    Votre jugement personnel de l'hexagramme 1.
+
+    [1 image]
+    Votre image personnelle de l'hexagramme 1.
+
+    [1 trait 3]
+    Votre texte personnel du trait 3 (affiche pour un trait mutable).
+
+Le fichier personnel prime article par article ; à défaut, l'avis neutre
+s'affiche pour les interpretations retirees.

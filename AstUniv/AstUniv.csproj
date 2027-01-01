@@ -1,0 +1,114 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>AstUniv</AssemblyName>
+    <RootNamespace>AstUniv</RootNamespace>
+    <ApplicationIcon>astrologie.ico</ApplicationIcon>
+    <!-- permet aussi de compiler sous Linux/CI ; sans effet sur Windows -->
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.0" />
+    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" Version="3.0.1" />
+    <PackageReference Include="SourceGear.sqlite3" Version="3.50.4.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- animaux du zodiaque tibetain, embarques dans l'exe -->
+    <!-- Seules les images animal_*.png sont utilisees par le programme actuel. -->
+    <EmbeddedResource Include="ImagesAnimaux\animal_*.png" />
+    <!-- medaillons des cinq agents (jungwa) tibetains/chinois :
+         Bois (rectangle vert), Feu (triangle rouge), Terre (carre jaune),
+         Metal (demi-cercle blanc), Eau (cercle bleu) -->
+    <EmbeddedResource Include="ImagesElements\*.png" />
+    <!-- medaillons des huit parkhas (trigrammes tibetains) -->
+    <EmbeddedResource Include="ImagesParkhas\*.png" />
+    <!-- medaillons des neuf mewas (magic squares tibetains) -->
+    <EmbeddedResource Include="ImagesMewas\*.png" />
+    <!-- fond du sipa ho (dessin de reference de l'utilisateur, 992x992).
+         Inclusion explicite : si le fichier manque, la compilation
+         echoue avec un message clair (un joker includerait silencieusement
+         zero fichier et le fond ne s'afficherait pas). -->
+    <EmbeddedResource Include="ImagesTibet\sipaho-fond.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Payload d'éphémérides validé : extraction locale versionnée. -->
+    <EmbeddedResource Include="EphePayload\seas_12.se1" LogicalName="AstUniv.EphePayload.seas_12.se1" />
+    <EmbeddedResource Include="EphePayload\seas_18.se1" LogicalName="AstUniv.EphePayload.seas_18.se1" />
+    <EmbeddedResource Include="EphePayload\seas_24.se1" LogicalName="AstUniv.EphePayload.seas_24.se1" />
+    <EmbeddedResource Include="EphePayload\sefstars.txt" LogicalName="AstUniv.EphePayload.sefstars.txt" />
+    <EmbeddedResource Include="EphePayload\semo_12.se1" LogicalName="AstUniv.EphePayload.semo_12.se1" />
+    <EmbeddedResource Include="EphePayload\semo_18.se1" LogicalName="AstUniv.EphePayload.semo_18.se1" />
+    <EmbeddedResource Include="EphePayload\semo_24.se1" LogicalName="AstUniv.EphePayload.semo_24.se1" />
+    <EmbeddedResource Include="EphePayload\sepl_12.se1" LogicalName="AstUniv.EphePayload.sepl_12.se1" />
+    <EmbeddedResource Include="EphePayload\sepl_18.se1" LogicalName="AstUniv.EphePayload.sepl_18.se1" />
+    <EmbeddedResource Include="EphePayload\sepl_24.se1" LogicalName="AstUniv.EphePayload.sepl_24.se1" />
+    <EmbeddedResource Include="EphePayload\payload.manifest" LogicalName="AstUniv.EphePayload.payload.manifest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Swiss Ephemeris 64 et 32 bits : copiees a cote de l'exe.
+         SwissEph.cs charge swedll64.dll dans un processus 64 bits et
+         swedll32.dll dans un processus 32 bits, d'ou la copie des deux. -->
+    <None Include="swedll64.dll" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="swedll32.dll" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Notice officielle preservee integralement avec les binaires concernes. -->
+    <None Include="NOTICE-SWISS-EPHEMERIS.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="LICENSE-SourceGear.sqlite3.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\LICENSE" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\NOTICE.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Textes personnels et tables factuelles copies à côté de l'exe.
+         Janduz est retiré : ne pas rétablir son inclusion sans validation. -->
+    <Content Include="Textes\Chinois\*.txt" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Textes\Tibetain\*.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Fichiers conserves sur disque : exclus MSBuild, suivi Git dans CS/.gitignore. -->
+    <Compile Remove="Conseils.cs" />
+    <Compile Remove="Manuel.cs" />
+    <Content Remove="Manuel.pdf" />
+    <Content Remove="Documentation\ManuelUtilisateur.html" />
+    <Content Remove="Textes\Chinois\LIRE-MOI.txt" />
+    <EmbeddedResource Remove="ImagesAnimaux\01-souris.png" />
+    <EmbeddedResource Remove="ImagesAnimaux\02-boeuf.png" />
+    <EmbeddedResource Remove="ImagesAnimaux\03-tigre.png" />
+    <EmbeddedResource Remove="ImagesAnimaux\04-lapin.png" />
+    <EmbeddedResource Remove="ImagesAnimaux\05-dragon.png" />
+    <EmbeddedResource Remove="ImagesAnimaux\06-serpent.png" />
+    <EmbeddedResource Remove="ImagesAnimaux\07-cheval.png" />
+    <EmbeddedResource Remove="ImagesAnimaux\08-brebis.png" />
+    <EmbeddedResource Remove="ImagesAnimaux\09-singe.png" />
+    <EmbeddedResource Remove="ImagesAnimaux\10-coq.png" />
+    <EmbeddedResource Remove="ImagesAnimaux\11-chien.png" />
+    <EmbeddedResource Remove="ImagesAnimaux\12-cochon.png" />
+    <EmbeddedResource Remove="ImagesTibet\tortue.png" />
+    <None Remove="Manuel.pdf" />
+    <None Remove="Documentation\ManuelUtilisateur.html" />
+    <None Remove="Textes\Chinois\LIRE-MOI.txt" />
+    <None Remove="ImagesAnimaux\01-souris.png" />
+    <None Remove="ImagesAnimaux\02-boeuf.png" />
+    <None Remove="ImagesAnimaux\03-tigre.png" />
+    <None Remove="ImagesAnimaux\04-lapin.png" />
+    <None Remove="ImagesAnimaux\05-dragon.png" />
+    <None Remove="ImagesAnimaux\06-serpent.png" />
+    <None Remove="ImagesAnimaux\07-cheval.png" />
+    <None Remove="ImagesAnimaux\08-brebis.png" />
+    <None Remove="ImagesAnimaux\09-singe.png" />
+    <None Remove="ImagesAnimaux\10-coq.png" />
+    <None Remove="ImagesAnimaux\11-chien.png" />
+    <None Remove="ImagesAnimaux\12-cochon.png" />
+    <None Remove="ImagesTibet\tortue.png" />
+  </ItemGroup>
+</Project>

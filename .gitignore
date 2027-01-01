@@ -1,0 +1,45 @@
+bin/
+obj/
+*.user
+
+# Manuels personnels et images non utilises par le programme actuel :
+# conserves localement, exclus de Git et de la distribution.
+AstUniv/Manuel.pdf
+AstUniv/Documentation/ManuelUtilisateur.html
+AstUniv/ImagesAnimaux/01-souris.png
+AstUniv/ImagesAnimaux/02-boeuf.png
+AstUniv/ImagesAnimaux/03-tigre.png
+AstUniv/ImagesAnimaux/04-lapin.png
+AstUniv/ImagesAnimaux/05-dragon.png
+AstUniv/ImagesAnimaux/06-serpent.png
+AstUniv/ImagesAnimaux/07-cheval.png
+AstUniv/ImagesAnimaux/08-brebis.png
+AstUniv/ImagesAnimaux/09-singe.png
+AstUniv/ImagesAnimaux/10-coq.png
+AstUniv/ImagesAnimaux/11-chien.png
+AstUniv/ImagesAnimaux/12-cochon.png
+AstUniv/ImagesTibet/tortue.png
+
+# Anciens fichiers locaux conserves sur disque, exclus du build et de Git.
+AstUniv/Conseils.cs
+AstUniv/Manuel.cs
+
+# Protections ajoutees pour la copie locale AstUnivPublic.
+**/config.php
+**/secrets.json
+**/secrets.config
+**/.env
+**/*.key
+**/*.pem
+**/*.pfx
+**/*.snk
+**/*.db
+**/*.db-wal
+**/*.db-shm
+**/*.sqlite
+**/*.sqlite3
+apercus-local/
+Distribution/
+distribution/
+installateur/
+quarantaine/
