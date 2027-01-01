@@ -26,8 +26,9 @@ Grille validée par Guy le 2027-01-01. Cases cochées le 2027-01-01 après véri
 - [x] DLL `bin` = `obj` (hashs identiques vérifiés sur les builds isolés ; note : les hashs de DLL ne sont pas comparables entre répertoires différents — chemin PDB embarqué et ordre des ressources — les critères retenus sont sources hash-identiques + build 0 erreur + bin=obj + sorties présentes).
 - [x] Test visuel de l'exe produit par Guy le 2027-01-01 : « tous les tests sont concluants » (fenêtres, roue, concentration, petits écrans).
 - [x] F1 ouvre le mode d'emploi en ligne ; menu Aide hors ligne ouvre le guide intégré (inclus dans le test visuel Guy du 2027-01-01).
+- [x] `.gitattributes` à la racine protège les octets du payload et des binaires au clone (`AstUniv/EphePayload/* -text`, `*.dll`/`*.png`/`*.ico`/`*.se1 -text`) — ajouté le 2027-01-01 après l'incident « Taille inattendue du manifeste » sur le clone public (checkout autocrlf=true) ; vérifié par re-clone : manifeste 1215 octets, 0 CR, sha `34faae3f…` = PayloadId, 6/6 fichiers critiques octet-identiques.
 
 ## E. Publication (phase 4 — feu vert séparé requis)
-- [ ] Nouveau dépôt public à historique propre : commit initial avec le périmètre validé (99 fichiers = suivis Git moins `README-LOCAL.md`, incluant `LICENSE`, `NOTICE.md`, `README.md` et cette grille ; DLL swedll documentées).
+- [ ] Nouveau dépôt public à historique propre : commit initial avec le périmètre validé (100 fichiers = suivis Git moins `README-LOCAL.md`, `.gitattributes` inclus, avec `LICENSE`, `NOTICE.md`, `README.md` et cette grille ; DLL swedll documentées).
 - [ ] **NI** Astro2026 rendu public, **NI** historique local poussé tel quel (les deux contiennent d'anciens fichiers sensibles dans l'historique).
 - [ ] Vérification post-publication : arbre public = périmètre validé, LICENSE/NOTICE/README présents, build possible après clone.
