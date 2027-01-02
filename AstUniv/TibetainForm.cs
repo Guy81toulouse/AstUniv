@@ -102,7 +102,7 @@ public class TibetainForm : Form
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         this.th = th;
         this.c = c;
-        titre = th.Nom + " \u2014 Th\u00e8me tib\u00e9tain";
+        titre = th.Nom + " \u2014 " + Textes.T("Th\u00e8me tib\u00e9tain");
         Text = titre;
         StartPosition = FormStartPosition.CenterParent;
         Font = new Font("Segoe UI", 9F);
@@ -115,28 +115,28 @@ public class TibetainForm : Form
         int hT = im0 == null ? tT : tT * im0.Height / im0.Width;
         int y0 = EnteteH(c) + 8;          // debut du sipa ho (haut de la tortue)
         int h = y0 + hT + 68;
-        var bFn = new Button { Text = "Fonctions tib\u00e9taines...",
+        var bFn = new Button { Text = Textes.T("Fonctions tib\u00e9taines..."),
                                Left = w - 180, Top = 4, Width = 176 };
         var menuFn = new ContextMenuStrip();
-        menuFn.Items.Add("Bag rtsis (couple)...", null,
+        menuFn.Items.Add(Textes.T("Bag rtsis (couple)..."), null,
                          (s2, e2) => new BagRtsisForm(th).Show(this));
-        menuFn.Items.Add("Interpr\u00e9tations...", null,
+        menuFn.Items.Add(Textes.T("Interpr\u00e9tations..."), null,
                          (s2, e2) => InterpretationsReunies());
-        menuFn.Items.Add("Mewa (interpr\u00e9tation)...", null,
+        menuFn.Items.Add(Textes.T("Mewa (interpr\u00e9tation)..."), null,
                          (s2, e2) => MewaInterpretation());
-        menuFn.Items.Add("Demeures lunaires (nakshatras)...", null,
+        menuFn.Items.Add(Textes.T("Demeures lunaires (nakshatras)..."), null,
                          (s2, e2) => new DirectionsForm(
-                             "Demeures lunaires (nakshatras) \u2014 " + th.Nom,
+                             Textes.T("Demeures lunaires (nakshatras)") + " \u2014 " + th.Nom,
                              Nakshatras.Fiche(c)).Show(this));
-        menuFn.Items.Add("Parkhas ann\u00e9e par ann\u00e9e...", null,
+        menuFn.Items.Add(Textes.T("Parkhas ann\u00e9e par ann\u00e9e..."), null,
                          (s2, e2) => ParkhasAnneeParAnnee());
-        menuFn.Items.Add("Pratiques du jour...", null,
+        menuFn.Items.Add(Textes.T("Pratiques du jour..."), null,
                          (s2, e2) => PratiquesJour());
-        menuFn.Items.Add("Signe animal (interpr\u00e9tation)...", null,
+        menuFn.Items.Add(Textes.T("Signe animal (interpr\u00e9tation)..."), null,
                          (s2, e2) => SigneAnimal());
-        menuFn.Items.Add("Calendrier d'un mois...", null,
+        menuFn.Items.Add(Textes.T("Calendrier d'un mois..."), null,
                          (s2, e2) => CalendrierMois());
-        menuFn.Items.Add("Les 4 piliers (jungtsi)...", null,
+        menuFn.Items.Add(Textes.T("Les 4 piliers (jungtsi)..."), null,
                          (s2, e2) => PiliersJungtsi());
         bFn.Click += (s2, e2) => menuFn.Show(bFn, new Point(0, bFn.Height));
         Controls.Add(bFn);
@@ -149,15 +149,15 @@ public class TibetainForm : Form
         // sipa ho : elle fixe le parkha natal exact (regle Berzin)
         // affiche a l'est de la tortue et dans l'en-tete de la fiche
         var fSaisie = new Font("Segoe UI", 11F);
-        var lbM = new Label { Text = "Ann\u00e9e de naissance de la m\u00e8re :",
+        var lbM = new Label { Text = Textes.T("Ann\u00e9e de naissance de la m\u00e8re :"),
                               Left = 8, Top = y0 + 12, AutoSize = true,
                               Font = fSaisie };
         int xTx = 8 + TextRenderer.MeasureText(lbM.Text, fSaisie).Width + 16;
         var txM = new TextBox { Left = xTx, Top = y0 + 8, Width = 84,
                                 Font = fSaisie };
         if (th.AnneeMere.HasValue) txM.Text = th.AnneeMere.Value.ToString();
-        var bM = new Button { Text = "Actualiser", Left = xTx + 92,
-                              Top = y0 + 7, Width = 104, Font = fSaisie };
+        var bM = new Button { Text = Textes.T("Actualiser"), Left = xTx + 92,
+                              Top = y0 + 7, Width = 104, Height = 30, Font = fSaisie };
         bM.Click += (s2, e2) =>
         {
             if (AppliqueAnneeMere(txM.Text))
@@ -183,8 +183,8 @@ public class TibetainForm : Form
     {
         if (!int.TryParse(texte.Trim(), out int anMere) || anMere < 1800 || anMere > 2100)
         {
-            MessageBox.Show(this, "Ann\u00e9e invalide (1800 \u00e0 2100).",
-                            "Parkha natal");
+            MessageBox.Show(this, Textes.T("Ann\u00e9e invalide (1800 \u00e0 2100)."),
+                            Textes.T("Parkha natal"));
             return false;
         }
         Calcul.TempsTibetain(c, out double lo, out int anTib);
@@ -192,8 +192,8 @@ public class TibetainForm : Form
         int ageMere = anTib - anTibMere + 1;
         if (ageMere < 1)
         {
-            MessageBox.Show(this, "La m\u00e8re doit \u00eatre n\u00e9e avant l'enfant.",
-                            "Parkha natal");
+            MessageBox.Show(this, Textes.T("La m\u00e8re doit \u00eatre n\u00e9e avant l'enfant."),
+                            Textes.T("Parkha natal"));
             return false;
         }
         // memorisation de l'annee de la mere avec la fiche : le dessin
@@ -201,8 +201,8 @@ public class TibetainForm : Form
         // Berzin) a chaque ouverture, sans nouvelle saisie
         th.AnneeMere = anMere;
         if (Db.Chemin != "" && !Db.EnregistreAnneeMere(th.Nom, anMere))
-            MessageBox.Show(this, "M\u00e9morisation impossible : " + Db.Erreur,
-                            "Parkha natal");
+            MessageBox.Show(this, Textes.T("M\u00e9morisation impossible : ") + Db.Erreur,
+                            Textes.T("Parkha natal"));
         return true;
     }
 
@@ -218,44 +218,45 @@ public class TibetainForm : Form
         int ageTib = anCour - anTib + 1;
         bool homme = th.Sexe == 0;
         var lignes = new List<string>();
-        lignes.Add("LES PARKHAS ANNÉE PAR ANNÉE — " + th.Nom);
+        lignes.Add(string.Format(Textes.T("LES PARKHAS ANNÉE PAR ANNÉE — {0}"), th.Nom));
         lignes.Add("");
-        lignes.Add("Mouvement annuel (règle Berzin) : un parkha par année d'âge");
-        lignes.Add("tibétain, cycle de 8 ans — homme : horaire depuis Li (Feu, Sud) ;");
-        lignes.Add("femme : antihoraire depuis Kham (Eau, Nord).");
+        lignes.Add(Textes.T("Mouvement annuel (règle Berzin) : un parkha par année d'âge"));
+        lignes.Add(Textes.T("tibétain, cycle de 8 ans — homme : horaire depuis Li (Feu, Sud) ;"));
+        lignes.Add(Textes.T("femme : antihoraire depuis Kham (Eau, Nord)."));
         lignes.Add("");
-        lignes.Add("Premier cycle (âges 1 à 8) :");
+        lignes.Add(Textes.T("Premier cycle (âges 1 à 8) :"));
         for (int age = 1; age <= 8; age++)
         {
             int pk = Calcul.ParkhaProgresse(age, homme);
-            lignes.Add("  Âge " + age + (age == 1 ? "  (naissance)" : "") +
-                       " — année " + (anTib + age - 1) + " : " +
-                       Calcul.Parkhas[pk] + " — " + Calcul.ParkhasElement[pk] +
-                       " — " + Calcul.ParkhasDirection[pk]);
+            lignes.Add(string.Format(Textes.T("  Âge {0}{1} — année {2} : {3} — {4} — {5}"),
+                       age, age == 1 ? Textes.T("  (naissance)") : "", anTib + age - 1,
+                       Calcul.Parkhas[pk], Textes.T(Calcul.ParkhasElement[pk]),
+                       Textes.T(Calcul.ParkhasDirection[pk])));
         }
-        lignes.Add("  (puis le même cycle se répète tous les 8 ans)");
+        lignes.Add(Textes.T("  (puis le même cycle se répète tous les 8 ans)"));
         lignes.Add("");
         if (th.AnneeMere.HasValue)
         {
             int anTibMere = Calcul.AnneeTibetaine(
                 new DateTime(th.AnneeMere.Value, 6, 15));
             int pkNat = Calcul.ParkhaNatal(anTibMere, anTib);
-            lignes.Add("Parkha natal (règle Berzin, mère née en " +
-                       th.AnneeMere.Value + ") : " + Calcul.Parkhas[pkNat] +
-                       " — " + Calcul.ParkhasElement[pkNat] +
-                       " — " + Calcul.ParkhasDirection[pkNat]);
+            lignes.Add(string.Format(Textes.T("Parkha natal (règle Berzin, mère née en {0}) : {1} — {2} — {3}"),
+                       th.AnneeMere.Value, Calcul.Parkhas[pkNat],
+                       Textes.T(Calcul.ParkhasElement[pkNat]),
+                       Textes.T(Calcul.ParkhasDirection[pkNat])));
             lignes.Add("");
         }
-        lignes.Add("Année courante " + anCour + " (âge tibétain " + ageTib + ") : " +
-                   Calcul.Parkhas[Calcul.ParkhaProgresse(ageTib, homme)]);
+        lignes.Add(string.Format(Textes.T("Année courante {0} (âge tibétain {1}) : {2}"),
+                   anCour, ageTib, Calcul.Parkhas[Calcul.ParkhaProgresse(ageTib, homme)]));
         for (int k = 1; k <= 3; k++)
         {
             int pk = Calcul.ParkhaProgresse(ageTib + k, homme);
-            lignes.Add("  " + (anCour + k) + " (âge " + (ageTib + k) + ") : " +
-                       Calcul.Parkhas[pk] + " — " + Calcul.ParkhasElement[pk] +
-                       " — " + Calcul.ParkhasDirection[pk]);
+            lignes.Add(string.Format(Textes.T("  {0} (âge {1}) : {2} — {3} — {4}"),
+                       anCour + k, ageTib + k, Calcul.Parkhas[pk],
+                       Textes.T(Calcul.ParkhasElement[pk]),
+                       Textes.T(Calcul.ParkhasDirection[pk])));
         }
-        new DirectionsForm("Parkhas année par année — " + th.Nom, lignes).Show(this);
+        new DirectionsForm(Textes.T("Parkhas année par année") + " — " + th.Nom, lignes).Show(this);
     }
 
     // fiche jungtsi : les 4 piliers du systeme tibetain (elements par
@@ -269,29 +270,29 @@ public class TibetainForm : Form
         string elAn = Calcul.ElementsTib[Calcul.ElementAnneeTib(anTib)];
         string anAn = Calcul.AnimauxTib[brAn];
         var lignes = new List<string>();
-        lignes.Add("LES 4 PILIERS (JUNGTSI) — SYSTÈME TIBÉTAIN");
+        lignes.Add(Textes.T("LES 4 PILIERS (JUNGTSI) — SYSTÈME TIBÉTAIN"));
         lignes.Add("");
-        lignes.Add("Le jungtsi lit les quatre piliers dans le système tibétain :");
-        lignes.Add("les éléments se suivent par engendrement (Bois, Feu, Terre,");
-        lignes.Add("Métal, Eau) ; la polarité Yang/Yin n'existe pas dans ce");
-        lignes.Add("système. Ce calcul est distinct du cycle sexagésimal classique");
-        lignes.Add("chinois, affiché dans la fenêtre Thème chinois.");
+        lignes.Add(Textes.T("Le jungtsi lit les quatre piliers dans le système tibétain :"));
+        lignes.Add(Textes.T("les éléments se suivent par engendrement (Bois, Feu, Terre,"));
+        lignes.Add(Textes.T("Métal, Eau) ; la polarité Yang/Yin n'existe pas dans ce"));
+        lignes.Add(Textes.T("système. Ce calcul est distinct du cycle sexagésimal classique"));
+        lignes.Add(Textes.T("chinois, affiché dans la fenêtre Thème chinois."));
         lignes.Add("");
-        lignes.Add("── PILIER DE L'ANNÉE (année tibétaine " + anTib + ") ──");
+        lignes.Add(string.Format(Textes.T("── PILIER DE L'ANNÉE (année tibétaine {0}) ──"), anTib));
         lignes.Add("");
-        lignes.Add("  " + elAn + " — " + anAn);
+        lignes.Add("  " + Textes.T(elAn) + " — " + Textes.T(anAn));
         lignes.Add("");
         lignes.Add("  " + Chinois.TexteElement(elAn));
         lignes.Add("  " + Chinois.TexteAnimal(anAn));
         lignes.Add("");
-        Pil(lignes, "PILIER DU MOIS (mois lunaire tibétain " + dtb.Mois + ")",
+        Pil(lignes, string.Format(Textes.T("PILIER DU MOIS (mois lunaire tibétain {0})"), dtb.Mois),
             Calcul.ElementsTib[dtb.MoisElem], Calcul.AnimauxTib[dtb.MoisAnimal]);
-        Pil(lignes, "PILIER DU JOUR (jour lunaire " + dtb.Jour + "/30)",
+        Pil(lignes, string.Format(Textes.T("PILIER DU JOUR (jour lunaire {0}/30)"), dtb.Jour),
             Calcul.ElementsTib[dtb.JourElem], Calcul.AnimauxTib[dtb.JourAnimal]);
-        Pil(lignes, "PILIER DE L'HEURE (doubles-heures : " +
-            dtb.HeureDebut.ToString("00") + "h-" + ((dtb.HeureDebut + 2) % 24).ToString("00") + "h)",
+        Pil(lignes, string.Format(Textes.T("PILIER DE L'HEURE (doubles-heures : {0}h-{1}h)"),
+            dtb.HeureDebut.ToString("00"), ((dtb.HeureDebut + 2) % 24).ToString("00")),
             Calcul.ElementsTib[dtb.HeureElem], Calcul.AnimauxTib[dtb.HeureAnimal]);
-        new DirectionsForm("Les 4 piliers (jungtsi) — " + th.Nom,
+        new DirectionsForm(Textes.T("Les 4 piliers (jungtsi)") + " — " + th.Nom,
                            lignes, true).Show(this);
     }
 
@@ -300,7 +301,7 @@ public class TibetainForm : Form
     {
         lignes.Add("── " + titre + " ──");
         lignes.Add("");
-        lignes.Add("  " + elem + " — " + anim);
+        lignes.Add("  " + Textes.T(elem) + " — " + Textes.T(anim));
         lignes.Add("");
         lignes.Add("  " + Chinois.TexteElement(elem));
         lignes.Add("  " + Chinois.TexteAnimal(anim));
@@ -311,14 +312,14 @@ public class TibetainForm : Form
     void SigneAnimal()
     {
         Calcul.TempsTibetain(c, out double lo, out int anTib);
-        new DirectionsForm("Signe animal tib\u00e9tain \u2014 " + th.Nom,
+        new DirectionsForm(Textes.T("Signe animal tib\u00e9tain") + " — " + th.Nom,
                            InterpTib.SigneInterpretation(anTib), true).Show(this);
     }
 
     void AnimalDuJour()
     {
         var dtb = Calcul.DateTibetainePiliers(c);
-        new DirectionsForm("Animal du jour lunaire \u2014 " + th.Nom,
+        new DirectionsForm(Textes.T("Animal du jour lunaire") + " — " + th.Nom,
                            InterpTib.AnimalDuJourInterpretation(dtb.JourAnimal)).Show(this);
     }
 
@@ -340,14 +341,14 @@ public class TibetainForm : Form
         lignes.AddRange(InterpTib.AnimalDuJourInterpretation(dtb.JourAnimal));
         // variante marquee : pas de coupe des lignes, les paragraphes
         // passent a la ligne tout seuls (WordWrap)
-        new DirectionsForm("Interpr\u00e9tations \u2014 " + th.Nom, lignes, true).Show(this);
+        new DirectionsForm(Textes.T("Interpr\u00e9tations") + " — " + th.Nom, lignes, true).Show(this);
     }
 
     // calendrier des pratiques bouddhistes : deite du jour lunaire
     void PratiquesJour()
     {
         var dtb = Calcul.DateTibetainePiliers(c);
-        new DirectionsForm("Pratiques bouddhistes \u2014 " + th.Nom,
+        new DirectionsForm(Textes.T("Pratiques bouddhistes") + " — " + th.Nom,
                            InterpTib.PratiqueJourInterpretation(dtb.Jour, dtb.Annee)).Show(this);
     }
 
@@ -357,8 +358,8 @@ public class TibetainForm : Form
         using (var dlg = new SolaireForm(DateTime.Now.Year, "", false, true))
         {
             if (dlg.ShowDialog(this) != DialogResult.OK) return;
-            new DirectionsForm("Pratiques bouddhistes " +
-                dlg.Mois.ToString("00") + "/" + dlg.Annee + " \u2014 " + th.Nom,
+            new DirectionsForm(Textes.T("Pratiques bouddhistes ") +
+                dlg.Mois.ToString("00") + "/" + dlg.Annee + " — " + th.Nom,
                 InterpTib.CalendrierPratiques(dlg.Annee, dlg.Mois)).Show(this);
         }
     }
@@ -370,7 +371,7 @@ public class TibetainForm : Form
     {
         Calcul.TempsTibetain(c, out double lo, out int anTib);
         int mw = Calcul.Mewa(anTib);
-        new DirectionsForm("Mewa natal " + mw + " \u2014 " + th.Nom,
+        new DirectionsForm(Textes.T("Mewa natal ") + mw + " — " + th.Nom,
                            MewasTexte.Interpretation(mw)).Show(this);
     }
 
@@ -496,7 +497,7 @@ public class TibetainForm : Form
         string elem = Calcul.ElementsTib[(((anT % 10) + 10) % 10) / 2];
 
         int y = 6;
-        g.DrawString(th.Nom + " \u2014 Th\u00e8me tib\u00e9tain", fTitre, Brushes.Black, 8, y); y += 34;
+        g.DrawString(th.Nom + " \u2014 " + Textes.T("Th\u00e8me tib\u00e9tain"), fTitre, Brushes.Black, 8, y); y += 34;
         // bandeau des cinq elements sur la premiere ligne (a gauche du
         // bouton "Fonctions tibetaines"), medaillons embarques avec
         // liseres gris comme les autres lignes de l'en-tete
@@ -512,56 +513,54 @@ public class TibetainForm : Form
             g.DrawRectangle(Pens.Gray, xEl, 9, tEl, tEl);
             xEl += tEl + eEl;
         }
-        g.DrawString("Ann\u00e9e tib\u00e9taine " + anTib + " : " + elem + " " + animal +
-                     "   (Losar : " + DateT(losar) + ")", fTxt, Brushes.Black, 8, y); y += 32;
-        g.DrawString("Nouvelle lune : " + DateT(nouvLune) +
-                     "   Temps tib\u00e9tain (+18 j) : " + DateT(tib), fTxt, Brushes.Black, 8, y); y += 32;
+        g.DrawString(string.Format(Textes.T("Année tibétaine {0} : {1} {2}   (Losar : {3})"),
+                     anTib, Textes.T(elem), Textes.T(animal), DateT(losar)), fTxt, Brushes.Black, 8, y); y += 32;
+        g.DrawString(string.Format(Textes.T("Nouvelle lune : {0}   Temps tibétain (+18 j) : {1}"),
+                     DateT(nouvLune), DateT(tib)), fTxt, Brushes.Black, 8, y); y += 32;
         // date tibetaine exacte du jour de naissance (calendrier Phugpa) :
         // jour lunaire 1-30, mois (eventuellement bissextile), jours omis
         // ou dedoubles du systeme des lunaisons
         var dtb = Calcul.DateTibetainePiliers(c);
-        string sJour = "jour lunaire " + dtb.Jour + "/30";
+        string sJour = string.Format(Textes.T("jour lunaire {0}/30"), dtb.Jour);
         if (dtb.JourDouble)
-            sJour += dtb.Occurrence == 2 ? " (2e occurrence \u2014 jour d\u00e9doubl\u00e9)"
-                                         : " (1re occurrence \u2014 jour d\u00e9doubl\u00e9)";
+            sJour += dtb.Occurrence == 2 ? Textes.T(" (2e occurrence — jour dédoublé)")
+                                         : Textes.T(" (1re occurrence — jour dédoublé)");
         if (dtb.JourPrecedentOmis)
-            sJour += " \u2014 le jour lunaire pr\u00e9c\u00e9dent est omis";
-        g.DrawString("Date tib\u00e9taine (Phugpa) : " + sJour + ", mois " + dtb.Mois +
-                     (dtb.MoisBissextile ? " (bissextile)" : "") +
-                     ", ann\u00e9e " + dtb.Annee, fTxt, Brushes.Black, 8, y); y += 32;
+            sJour += Textes.T(" — le jour lunaire précédent est omis");
+        g.DrawString(string.Format(Textes.T("Date tibétaine (Phugpa) : {0}, mois {1}{2}, année {3}"),
+                     sJour, dtb.Mois, dtb.MoisBissextile ? Textes.T(" (bissextile)") : "", dtb.Annee),
+                     fTxt, Brushes.Black, 8, y); y += 32;
         // les 4 piliers : element + animal du mois, du jour et de l'heure
         // (le pilier de l'annee est la ligne "Annee tibetaine" ci-dessus)
-        string pilMois = Calcul.ElementsTib[dtb.MoisElem] + " " + Calcul.AnimauxTib[dtb.MoisAnimal];
-        string pilJour = Calcul.ElementsTib[dtb.JourElem] + " " + Calcul.AnimauxTib[dtb.JourAnimal];
-        string pilHeure = Calcul.ElementsTib[dtb.HeureElem] + " " + Calcul.AnimauxTib[dtb.HeureAnimal];
-        g.DrawString("4 piliers \u2014 Mois : " + pilMois +
-                     " ; Jour : " + pilJour +
-                     " ; Heure (" + dtb.HeureDebut.ToString("00") + "h-" +
-                     ((dtb.HeureDebut + 2) % 24).ToString("00") + "h) : " + pilHeure,
+        string pilMois = Textes.T(Calcul.ElementsTib[dtb.MoisElem]) + " " + Textes.T(Calcul.AnimauxTib[dtb.MoisAnimal]);
+        string pilJour = Textes.T(Calcul.ElementsTib[dtb.JourElem]) + " " + Textes.T(Calcul.AnimauxTib[dtb.JourAnimal]);
+        string pilHeure = Textes.T(Calcul.ElementsTib[dtb.HeureElem]) + " " + Textes.T(Calcul.AnimauxTib[dtb.HeureAnimal]);
+        g.DrawString(string.Format(Textes.T("4 piliers — Mois : {0} ; Jour : {1} ; Heure ({2}h-{3}h) : {4}"),
+                     pilMois, pilJour, dtb.HeureDebut.ToString("00"),
+                     ((dtb.HeureDebut + 2) % 24).ToString("00"), pilHeure),
                      fTxt, Brushes.Black, 8, y); y += 32;
         // planete du jour et constellation lunaire (gyoukar)
-        g.DrawString("Plan\u00e8te du jour : " +
-                     Calcul.PlanetesJourTib[dtb.JourSemaine] + " (" +
-                     Calcul.PlanetesJourFr[dtb.JourSemaine] +
-                     ") \u2014 Gyoukar " + (dtb.Gyoukar + 1) + "/27 : " +
-                     Calcul.GyoukarTib[dtb.Gyoukar] + " (" +
-                     Calcul.GyoukarSkt[dtb.Gyoukar] + "), maitre " +
-                     Calcul.GyoukarMaitre[dtb.Gyoukar],
+        g.DrawString(string.Format(Textes.T("Planète du jour : {0} ({1}) — Gyoukar {2}/27 : {3} ({4}), maitre {5}"),
+                     Calcul.PlanetesJourTib[dtb.JourSemaine],
+                     Textes.T(Calcul.PlanetesJourFr[dtb.JourSemaine]),
+                     dtb.Gyoukar + 1, Calcul.GyoukarTib[dtb.Gyoukar],
+                     Calcul.GyoukarSkt[dtb.Gyoukar],
+                     Textes.T(Calcul.GyoukarMaitre[dtb.Gyoukar])),
                      fTxt, Brushes.Black, 8, y); y += 32;
         // mewa de l'annee tibetaine (cycle de 9)
         int mw = Calcul.Mewa(anTib);
-        string sMw = "Mewa natal " + mw + " \u2014 " + Calcul.MewasColor[mw - 1] + " \u2014 " +
-                     Calcul.MewasElement[mw - 1] + " \u2014 " + Calcul.MewasDirection[mw - 1];
+        string sMw = string.Format(Textes.T("Mewa natal {0} — {1} — {2} — {3}"), mw,
+                     Textes.T(Calcul.MewasColor[mw - 1]), Textes.T(Calcul.MewasElement[mw - 1]),
+                     Textes.T(Calcul.MewasDirection[mw - 1]));
         g.DrawString(sMw, fTxt, Brushes.Black, 8, y);
         LigneMedaillons(g, sMw, fTxt, 8, y, Un(Chinois.ImageMewa(mw)));
         y += 32;
         // mewas corps / vitalite / pouvoir / lungta (regles tibastro.be)
         int mv = Calcul.MewaVitalite(mw), mp = Calcul.MewaPouvoir(mw),
             ml = Calcul.MewaLungta(anTib);
-        string sMs = "Mewas : Corps " + mw + " (" + Calcul.MewasColor[mw - 1] +
-                     ") ; Vitalit\u00e9 (sok) " + mv + " (" + Calcul.MewasColor[mv - 1] +
-                     ") ; Pouvoir (wangtang) " + mp + " (" + Calcul.MewasColor[mp - 1] +
-                     ") ; Lungta " + ml + " (" + Calcul.MewasColor[ml - 1] + ")";
+        string sMs = string.Format(Textes.T("Mewas : Corps {0} ({1}) ; Vitalité (sok) {2} ({3}) ; Pouvoir (wangtang) {4} ({5}) ; Lungta {6} ({7})"),
+                     mw, Textes.T(Calcul.MewasColor[mw - 1]), mv, Textes.T(Calcul.MewasColor[mv - 1]),
+                     mp, Textes.T(Calcul.MewasColor[mp - 1]), ml, Textes.T(Calcul.MewasColor[ml - 1]));
         g.DrawString(sMs, fTxt, Brushes.Black, 8, y);
         LigneMedaillons(g, sMs, fTxt, 8, y,
                         new[] { Chinois.ImageMewa(mw), Chinois.ImageMewa(mv),
@@ -571,16 +570,17 @@ public class TibetainForm : Form
         // change aussi les jours omis et reste le meme les jours
         // dedoubles (2e occurrence = meme valeur que la 1re)
         int mj = Calcul.MewaDuJour(dtb.Mois, dtb.Jour);
-        string sMj = "Mewa du jour lunaire " + dtb.Jour + "/30 : " + mj +
-                     " \u2014 " + Calcul.MewasColor[mj - 1];
+        string sMj = string.Format(Textes.T("Mewa du jour lunaire {0}/30 : {1} — {2}"),
+                     dtb.Jour, mj, Textes.T(Calcul.MewasColor[mj - 1]));
         g.DrawString(sMj, fTxt, Brushes.Black, 8, y);
         LigneMedaillons(g, sMj, fTxt, 8, y, Un(Chinois.ImageMewa(mj)));
         y += 32;
         // parkha descendant (annee courante), regle d'Erlewine
         int anCour = Calcul.AnneeTibetaine(DateTime.Now);
         int pk = Calcul.ParkhaDescendant(th.Sexe, anTib, anCour);
-        string sPk = "Parkha descendant " + anCour + " : " + Calcul.Parkhas[pk] + " \u2014 " +
-                     Calcul.ParkhasElement[pk] + " \u2014 " + Calcul.ParkhasDirection[pk];
+        string sPk = string.Format(Textes.T("Parkha descendant {0} : {1} — {2} — {3}"),
+                     anCour, Calcul.Parkhas[pk], Textes.T(Calcul.ParkhasElement[pk]),
+                     Textes.T(Calcul.ParkhasDirection[pk]));
         g.DrawString(sPk, fTxt, Brushes.Black, 8, y);
         LigneMedaillons(g, sPk, fTxt, 8, y, Un(Chinois.ImageParkha(Calcul.Parkhas[pk])));
         y += 32;
@@ -588,9 +588,8 @@ public class TibetainForm : Form
         int ageTib = anCour - anTib + 1;
         int mwP = Calcul.MewaProgresse(mw, ageTib, th.Sexe == 0);
         int pkP = Calcul.ParkhaProgresse(ageTib, th.Sexe == 0);
-        string sPr = "Mewa progress\u00e9 " + anCour + " (\u00e2ge tib\u00e9tain " + ageTib + ") : " +
-                     mwP + " \u2014 " + Calcul.MewasColor[mwP - 1] +
-                     " ; Parkha progress\u00e9 : " + Calcul.Parkhas[pkP];
+        string sPr = string.Format(Textes.T("Mewa progressé {0} (âge tibétain {1}) : {2} — {3} ; Parkha progressé : {4}"),
+                     anCour, ageTib, mwP, Textes.T(Calcul.MewasColor[mwP - 1]), Calcul.Parkhas[pkP]);
         g.DrawString(sPr, fTxt, Brushes.Black, 8, y);
         LigneMedaillons(g, sPr, fTxt, 8, y,
                         new[] { Chinois.ImageMewa(mwP),
@@ -600,19 +599,18 @@ public class TibetainForm : Form
         // sens de la spirale depend du genre de l'annee courante
         // (paire = masculine, impaire = feminine), pas du sexe
         int ppm = Calcul.Papme(mw, ageTib, anCour % 2 == 0);
-        string sPm = "Papme " + anCour + " (\u00e2ge tib\u00e9tain " + ageTib +
-                     ") : " + ppm + " \u2014 " + Calcul.MewasColor[ppm - 1];
+        string sPm = string.Format(Textes.T("Papme {0} (âge tibétain {1}) : {2} — {3}"),
+                     anCour, ageTib, ppm, Textes.T(Calcul.MewasColor[ppm - 1]));
         g.DrawString(sPm, fTxt, Brushes.Black, 8, y);
         LigneMedaillons(g, sPm, fTxt, 8, y, Un(Chinois.ImageMewa(ppm)));
         y += 32;
         // les cinq forces de l'astrologie elementaire tibetaine ; les
         // cinq medaillons des agents sont poses juste apres le texte
         var f5 = Calcul.CinqForces(anTib);
-        string sF5 = "Sok " + Calcul.ElementsTib[f5.sok] + " \u2014 L\u00fcs " +
-                     Calcul.ElementsTib[f5.lus] + " \u2014 Wangtang " +
-                     Calcul.ElementsTib[f5.wang] + " \u2014 Lungta " +
-                     Calcul.ElementsTib[f5.lungta] + " \u2014 La " +
-                     Calcul.ElementsTib[f5.la];
+        string sF5 = string.Format(Textes.T("Sok {0} — Lüs {1} — Wangtang {2} — Lungta {3} — La {4}"),
+                     Textes.T(Calcul.ElementsTib[f5.sok]), Textes.T(Calcul.ElementsTib[f5.lus]),
+                     Textes.T(Calcul.ElementsTib[f5.wang]), Textes.T(Calcul.ElementsTib[f5.lungta]),
+                     Textes.T(Calcul.ElementsTib[f5.la]));
         g.DrawString(sF5, fTxt, Brushes.Black, 8, y);
         var imgs5 = new Image[Calcul.ElementsTib.Length];
         for (int i5 = 0; i5 < imgs5.Length; i5++)
@@ -624,41 +622,34 @@ public class TibetainForm : Form
         // l'annee de naissance : mere = soutien, fils = depense, ami =
         // chance, ennemi = obstacle, meme element = neutre
         var f5c = Calcul.CinqForces(anCour);
-        string anCourNom = Calcul.ElementsTib[f5c.wang] + " " +
-                           Calcul.AnimauxTib[(((anCour - 4) % 12) + 12) % 12];
-        g.DrawString("Ann\u00e9e courante " + anCour + " : " + anCourNom +
-                     " \u2014 cinq forces (naissance \u2192 ann\u00e9e) :",
-                     fTxt, Brushes.Black, 8, y); y += 32;
+        string anCourNom = Textes.T(Calcul.ElementsTib[f5c.wang]) + " " +
+                           Textes.T(Calcul.AnimauxTib[(((anCour - 4) % 12) + 12) % 12]);
+        g.DrawString(string.Format(Textes.T("Année courante {0} : {1} — cinq forces (naissance → année) :"),
+                     anCour, anCourNom), fTxt, Brushes.Black, 8, y); y += 32;
         int rS = Calcul.RelationElements(f5.sok, f5c.sok);
         int rL = Calcul.RelationElements(f5.lus, f5c.lus);
         int rW = Calcul.RelationElements(f5.wang, f5c.wang);
         int rG = Calcul.RelationElements(f5.lungta, f5c.lungta);
         int rA = Calcul.RelationElements(f5.la, f5c.la);
-        g.DrawString("Sok " + Calcul.ElementsTib[f5.sok] + "-" + Calcul.ElementsTib[f5c.sok] +
-                     " " + Calcul.RelationsCinqForces[rS] +
-                     " \u2014 L\u00fcs " + Calcul.ElementsTib[f5.lus] + "-" + Calcul.ElementsTib[f5c.lus] +
-                     " " + Calcul.RelationsCinqForces[rL] +
-                     " \u2014 Wangtang " + Calcul.ElementsTib[f5.wang] + "-" + Calcul.ElementsTib[f5c.wang] +
-                     " " + Calcul.RelationsCinqForces[rW] +
-                     " \u2014 Lungta " + Calcul.ElementsTib[f5.lungta] + "-" + Calcul.ElementsTib[f5c.lungta] +
-                     " " + Calcul.RelationsCinqForces[rG] +
-                     " \u2014 La " + Calcul.ElementsTib[f5.la] + "-" + Calcul.ElementsTib[f5c.la] +
-                     " " + Calcul.RelationsCinqForces[rA],
+        g.DrawString(string.Format(Textes.T("Sok {0}-{1} {2} — Lüs {3}-{4} {5} — Wangtang {6}-{7} {8} — Lungta {9}-{10} {11} — La {12}-{13} {14}"),
+                     Textes.T(Calcul.ElementsTib[f5.sok]), Textes.T(Calcul.ElementsTib[f5c.sok]), Textes.T(Calcul.RelationsCinqForces[rS]),
+                     Textes.T(Calcul.ElementsTib[f5.lus]), Textes.T(Calcul.ElementsTib[f5c.lus]), Textes.T(Calcul.RelationsCinqForces[rL]),
+                     Textes.T(Calcul.ElementsTib[f5.wang]), Textes.T(Calcul.ElementsTib[f5c.wang]), Textes.T(Calcul.RelationsCinqForces[rW]),
+                     Textes.T(Calcul.ElementsTib[f5.lungta]), Textes.T(Calcul.ElementsTib[f5c.lungta]), Textes.T(Calcul.RelationsCinqForces[rG]),
+                     Textes.T(Calcul.ElementsTib[f5.la]), Textes.T(Calcul.ElementsTib[f5c.la]), Textes.T(Calcul.RelationsCinqForces[rA])),
                      fTxt, Brushes.Black, 8, y); y += 32;
         // Relations et calcul des obstacles conserves ; recommandations de
         // pratiques tierces retirees de la version open source.
-        g.DrawString("Conseils pratiques non inclus dans la version open source.",
+        g.DrawString(Textes.T("Conseils pratiques non inclus dans la version open source."),
                      fTxt, Brushes.Gray, 8, y);
         y += 32;
         // annees d'obstacle (keg/skag rtsis) : chaque retour de l'animal
         // de naissance, tous les 12 ans (age tibetain 1 a la naissance)
         int anObst = anTib + (((anCour - anTib) / 12) + 1) * 12;
-        g.DrawString("Obstacles (skag) : prochaine ann\u00e9e d'obstacle " + anObst +
-                     " (\u00e2ge tib\u00e9tain " + (anObst - anTib + 1) +
-                     ") \u2014 retour de l'animal de naissance",
-                     fTxt, Brushes.Black, 8, y); y += 32;
+        g.DrawString(string.Format(Textes.T("Obstacles (skag) : prochaine année d'obstacle {0} (âge tibétain {1}) — retour de l'animal de naissance"),
+                     anObst, anObst - anTib + 1), fTxt, Brushes.Black, 8, y); y += 32;
         if (c.Ayanamsa == 0)
-            g.DrawString("(zodiaque tropical \u2014 le th\u00e8me tib\u00e9tain se trace en zodiaque sid\u00e9ral : Pr\u00e9f\u00e9rences)",
+            g.DrawString(Textes.T("(zodiaque tropical — le thème tibétain se trace en zodiaque sidéral : Préférences)"),
                          fTxt, Brushes.Gray, 8, y);
 
         // ---- sipa ho : le dessin de reference et ses anneaux ----
@@ -692,15 +683,13 @@ public class TibetainForm : Form
             int anTibMere = Calcul.AnneeTibetaine(
                 new DateTime(th.AnneeMere.Value, 6, 15));
             pkNat = Calcul.ParkhaNatal(anTibMere, anTib);
-            reglePk = "Parkha natal exact (r\u00e8gle Berzin, " +
-                      "m\u00e8re n\u00e9e en " + th.AnneeMere.Value + "), encadr\u00e9 d'or.";
+            reglePk = string.Format(Textes.T("Parkha natal exact (règle Berzin, mère née en {0}), encadré d'or."),
+                      th.AnneeMere.Value);
         }
         else
         {
             pkNat = ParkhaParAnimal[animNat];
-            reglePk = "Parkha natal approch\u00e9 (secteur de " +
-                      "l'animal) \u2014 pour le parkha natal exact, saisir " +
-                      "l'ann\u00e9e de la m\u00e8re en haut \u00e0 gauche du sipa ho.";
+            reglePk = Textes.T("Parkha natal approché (secteur de l'animal) — pour le parkha natal exact, saisir l'année de la mère en haut à gauche du sipa ho.");
         }
         double rAn = SipaRAn * tT, rSep = SipaRSep * tT,
                rExt = SipaRExt * tT, rPk = SipaRPk * tT;
@@ -809,10 +798,8 @@ public class TibetainForm : Form
                 tPk + 3F, tPk + 3F);
         }
         // legende sous le dessin : ou se lisent les valeurs de naissance
-        g.DrawString("Sipa ho \u2014 \u00e0 l'est (\u00e0 gauche) : l'animal de naissance " +
-                     Calcul.AnimauxTib[animNat] + " ; le mewa natal " + mw +
-                     " est surlign\u00e9 d'or dans la grille et le parkha natal " +
-                     Calcul.Parkhas[pkNat] + " encadr\u00e9 d'or \u00e0 sa place de la boussole.",
+        g.DrawString(string.Format(Textes.T("Sipa ho — à l'est (à gauche) : l'animal de naissance {0} ; le mewa natal {1} est surligné d'or dans la grille et le parkha natal {2} encadré d'or à sa place de la boussole."),
+                     Textes.T(Calcul.AnimauxTib[animNat]), mw, Calcul.Parkhas[pkNat]),
                      fTxt, Brushes.Black, 8, y0 + hT + 6);
         g.DrawString(reglePk, fTxt, Brushes.Black, 8, y0 + hT + 40);
 
@@ -897,21 +884,21 @@ public class TibetainForm : Form
         if (cible[0] == 'A')
         {
             int i = int.Parse(cible.Substring(1));
-            new DirectionsForm("Sipa ho \u2014 Animal : " +
-                               Calcul.AnimauxTib[i] + " \u2014 " + th.Nom,
+            new DirectionsForm(Textes.T("Sipa ho — Animal : ") +
+                               Textes.T(Calcul.AnimauxTib[i]) + " — " + th.Nom,
                                InterpTib.AnimalZodiaqueInterpretation(i)).Show(this);
         }
         else if (cible[0] == 'P')
         {
             int k = int.Parse(cible.Substring(1));
-            new DirectionsForm("Sipa ho \u2014 Parkha : " +
-                               Calcul.Parkhas[k] + " \u2014 " + th.Nom,
+            new DirectionsForm(Textes.T("Sipa ho — Parkha : ") +
+                               Calcul.Parkhas[k] + " — " + th.Nom,
                                InterpTib.ParkhaInterpretation(k)).Show(this);
         }
         else
         {
             int m = int.Parse(cible.Substring(1));
-            new DirectionsForm("Sipa ho \u2014 Mewa : " + m + " \u2014 " + th.Nom,
+            new DirectionsForm(Textes.T("Sipa ho — Mewa : ") + m + " — " + th.Nom,
                                MewasTexte.Interpretation(m)).Show(this);
         }
     }

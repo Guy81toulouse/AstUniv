@@ -40,8 +40,8 @@ public static class ImpressionTexte
         }
         catch (Exception ex)
         {
-            MessageBox.Show(parent, "Impression impossible : " + ex.Message,
-                            "Impression", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            MessageBox.Show(parent, Textes.T("Impression impossible : ") + ex.Message,
+                            Textes.T("Impression"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 }

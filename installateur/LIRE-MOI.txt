@@ -1,7 +1,7 @@
 INSTALLATEUR ASTUNIV — MODE D'EMPLOI
 =====================================
 
-Ce dossier fabrique AstUniv-Setup-1.5.0.exe : un installateur 64 bits,
+Ce dossier fabrique AstUniv-Setup-1.6.0.exe : un installateur 64 bits,
 autonome (le .NET est embarque, rien d'autre a installer sur la machine
 cible). AstUniv est distribue sous licence GNU AGPLv3 : les fichiers
 LICENSE et NOTICE.md, a la racine du depot, sont aussi copies a cote de
@@ -27,13 +27,13 @@ FABRIQUER L'INSTALLATEUR (a refaire a chaque nouvelle version)
 1. Double-cliquer sur construire.bat (dans ce dossier). Il enchaine :
    - publication 64 bits dans sortie\x64 (dotnet publish, autonome) ;
    - fabrication de l'installateur par Inno Setup.
-2. A la fin, l'installateur est ici : AstUniv-Setup-1.5.0.exe
+2. A la fin, l'installateur est ici : AstUniv-Setup-1.6.0.exe
 
 --------------------------------------------------------------------
 MONTER LE NUMERO DE VERSION
 --------------------------------------------------------------------
 Editer astuniv.iss, ligne "#define MaVersion", et mettre le nouveau
-numero (ex. "1.5.1"). Le nom du fichier installateur et AppVersion
+numero (ex. "1.6.1"). Le nom du fichier installateur et AppVersion
 suivent automatiquement.
 
 --------------------------------------------------------------------

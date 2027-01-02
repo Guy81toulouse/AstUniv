@@ -22,27 +22,27 @@ public class DirAskForm : Form
         StartPosition = FormStartPosition.CenterParent;
         Font = new Font("Segoe UI", 9F);
 
-        Controls.Add(new Label { Text = "Année de début :", Left = 20, Top = 20, AutoSize = true });
+        Controls.Add(new Label { Text = Textes.T("Année de début :"), Left = 20, Top = 20, AutoSize = true });
         nDeb = new NumericUpDown { Left = 160, Top = 16, Width = 90, Minimum = 1500, Maximum = 2500, Value = deb };
         Controls.Add(nDeb);
 
-        Controls.Add(new Label { Text = "Année de fin :", Left = 20, Top = 56, AutoSize = true });
+        Controls.Add(new Label { Text = Textes.T("Année de fin :"), Left = 20, Top = 56, AutoSize = true });
         nFin = new NumericUpDown { Left = 160, Top = 52, Width = 90, Minimum = 1500, Maximum = 2500, Value = fin };
         Controls.Add(nFin);
 
         if (cle)
         {
-            Controls.Add(new Label { Text = "Clé de calcul :", Left = 20, Top = 92, AutoSize = true });
+            Controls.Add(new Label { Text = Textes.T("Clé de calcul :"), Left = 20, Top = 92, AutoSize = true });
             cboCle = new ComboBox { Left = 160, Top = 88, Width = 170, DropDownStyle = ComboBoxStyle.DropDownList };
-            cboCle.Items.Add("1 degré = 1 an");
-            cboCle.Items.Add("Pas moyen du Soleil (Naibod)");
-            cboCle.Items.Add("Pas du Soleil de naissance");
+            cboCle.Items.Add(Textes.T("1 degré = 1 an"));
+            cboCle.Items.Add(Textes.T("Pas moyen du Soleil (Naibod)"));
+            cboCle.Items.Add(Textes.T("Pas du Soleil de naissance"));
             cboCle.SelectedIndex = 0;
             Controls.Add(cboCle);
         }
 
         var bOk = new Button { Text = "OK", Left = 110, Top = cle ? 150 : 90, Width = 80, DialogResult = DialogResult.OK };
-        var bAnn = new Button { Text = "Annuler", Left = 200, Top = cle ? 150 : 90, Width = 80, DialogResult = DialogResult.Cancel };
+        var bAnn = new Button { Text = Textes.T("Annuler"), Left = 200, Top = cle ? 150 : 90, Width = 80, DialogResult = DialogResult.Cancel };
         Controls.Add(bOk);
         Controls.Add(bAnn);
         AcceptButton = bOk;
@@ -238,16 +238,17 @@ public class SolaireForm : Form
     {
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         this.avecMois = avecMois;
-        Text = "Révolution";
+        Text = Textes.T("Révolution");
         AutoScaleMode = AutoScaleMode.Dpi;   // bouton jamais tronque en haute resolution
-        ClientSize = new Size(560, (avecLieu && avecMois) ? 172
+        ClientSize = new Size(avecLieu ? 560 : (avecMois ? 400 : 300),
+                              (avecLieu && avecMois) ? 172
                                           : (avecLieu || avecMois) ? 140 : 108);
         FormBorderStyle = FormBorderStyle.FixedDialog;
         MinimizeBox = MaximizeBox = false;
         StartPosition = FormStartPosition.CenterParent;
         Font = new Font("Segoe UI", 9F);
 
-        Controls.Add(new Label { Text = "Année :", Left = 20, Top = 20, AutoSize = true });
+        Controls.Add(new Label { Text = Textes.T("Année :"), Left = 20, Top = 20, AutoSize = true });
         n = new NumericUpDown { Left = 150, Top = 16, Width = 90, Minimum = 1500, Maximum = 2500, Value = anneeDefaut };
         Controls.Add(n);
 
@@ -258,13 +259,13 @@ public class SolaireForm : Form
         {
             // revolution lunaire : le mois ET le lieu de domification
             // (par defaut le lieu de naissance, comme pour la solaire)
-            Controls.Add(new Label { Text = "Mois :", Left = 20, Top = 52, AutoSize = true });
+            Controls.Add(new Label { Text = Textes.T("Mois :"), Left = 20, Top = 52, AutoSize = true });
             cbMois = new ComboBox { Left = 150, Top = 48, Width = 210, DropDownStyle = ComboBoxStyle.DropDownList };
-            foreach (string m in nomsMois) cbMois.Items.Add(m);
+            foreach (string m in nomsMois) cbMois.Items.Add(Textes.T(m));
             cbMois.SelectedIndex = DateTime.Now.Month - 1;
             Controls.Add(cbMois);
 
-            Controls.Add(new Label { Text = "Lieu (domification) :", Left = 20, Top = 84, AutoSize = true });
+            Controls.Add(new Label { Text = Textes.T("Lieu (domification) :"), Left = 20, Top = 84, AutoSize = true });
             edLieu = new TextBox { Left = 150, Top = 80, Width = 210 };
             if (lieuDefaut != null)
             {
@@ -275,7 +276,7 @@ public class SolaireForm : Form
             else if (!string.IsNullOrEmpty(villeDefaut)) edLieu.Text = villeDefaut;
             Controls.Add(edLieu);
 
-            var bRech2 = new Button { Text = "Rechercher en ligne...", Left = 375, Top = 79, Width = 170, Height = 23 };
+            var bRech2 = new Button { Text = Textes.T("Rechercher en ligne..."), Left = 375, Top = 79, Width = 170, Height = 23 };
             bRech2.Click += (s2, e2) =>
             {
                 using (var dlg = new RechercheLieu())
@@ -291,7 +292,7 @@ public class SolaireForm : Form
         }
         else if (avecLieu)
         {
-            Controls.Add(new Label { Text = "Lieu (domification) :", Left = 20, Top = 52, AutoSize = true });
+            Controls.Add(new Label { Text = Textes.T("Lieu (domification) :"), Left = 20, Top = 52, AutoSize = true });
             edLieu = new TextBox { Left = 150, Top = 48, Width = 210 };
             if (lieuDefaut != null)
             {
@@ -306,7 +307,7 @@ public class SolaireForm : Form
 
             // recherche en ligne du lieu de domification : remplit le nom
             // et les coordonnees utilisees pour la revolution
-            var bRech = new Button { Text = "Rechercher en ligne...", Left = 375, Top = 47, Width = 170, Height = 23 };
+            var bRech = new Button { Text = Textes.T("Rechercher en ligne..."), Left = 375, Top = 47, Width = 170, Height = 23 };
             bRech.Click += (s2, e2) =>
             {
                 using (var dlg = new RechercheLieu())
@@ -321,16 +322,16 @@ public class SolaireForm : Form
         }
         else if (avecMois)
         {
-            Controls.Add(new Label { Text = "Mois :", Left = 20, Top = 52, AutoSize = true });
+            Controls.Add(new Label { Text = Textes.T("Mois :"), Left = 20, Top = 52, AutoSize = true });
             cbMois = new ComboBox { Left = 150, Top = 48, Width = 210, DropDownStyle = ComboBoxStyle.DropDownList };
-            foreach (string m in nomsMois) cbMois.Items.Add(m);
+            foreach (string m in nomsMois) cbMois.Items.Add(Textes.T(m));
             cbMois.SelectedIndex = DateTime.Now.Month - 1;
             Controls.Add(cbMois);
         }
         else topBtn = 60;
 
         var bOk = new Button { Text = "OK", Left = 100, Top = topBtn, Width = 80, DialogResult = DialogResult.OK };
-        var bAnn = new Button { Text = "Annuler", Left = 190, Top = topBtn, Width = 80, DialogResult = DialogResult.Cancel };
+        var bAnn = new Button { Text = Textes.T("Annuler"), Left = 190, Top = topBtn, Width = 80, DialogResult = DialogResult.Cancel };
         Controls.Add(bOk);
         Controls.Add(bAnn);
         AcceptButton = bOk;

@@ -47,16 +47,16 @@ public class TableauAspectsForm : Form
         // corps du tableau : planetes + corps supplementaires + AS + MC
         var lc = new List<(string glyphe, string nom, double lon, bool retro)>();
         for (int i = 0; i <= 9; i++)
-            lc.Add((Calcul.GlyphesPlanetes[i], Calcul.NomsPlanetes[i], c.Lon[i], c.Retro[i]));
+            lc.Add((Calcul.GlyphesPlanetes[i], Textes.T(Calcul.NomsPlanetes[i]), c.Lon[i], c.Retro[i]));
         foreach (var ex in c.Extra)
             if (ex.Genre != 3)               // etoiles fixes exclues : grille trop large
-                lc.Add((ex.Glyphe, ex.Nom, ex.Lon, ex.RetroAffiche));
-        lc.Add(("AC", "Ascendant", c.Asc, false));
-        lc.Add(("MC", "Milieu du Ciel", c.Mc, false));
+                lc.Add((ex.Glyphe, Textes.T(ex.Nom), ex.Lon, ex.RetroAffiche));
+        lc.Add(("AC", Textes.T("Ascendant"), c.Asc, false));
+        lc.Add(("MC", Textes.T("Milieu du Ciel"), c.Mc, false));
         corps = lc;
         aspects = AspectsEtendus();
 
-        Text = "Tableau des aspects \u2014 " + th.Nom;
+        Text = Textes.T("Tableau des aspects") + " \u2014 " + th.Nom;
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         StartPosition = FormStartPosition.CenterParent;
         MinimumSize = new Size(500, 380);
@@ -67,8 +67,8 @@ public class TableauAspectsForm : Form
             Multiline = true, ReadOnly = true, Dock = DockStyle.Bottom,
             Height = 118, Font = new Font("Consolas", 11f),
             BackColor = Color.White, TabStop = false, WordWrap = true,
-            Text = "Cliquez sur une case : aspect ; sur une case de la diagonale : position du corps (avec maison) ; sur un en-t\u00eate : tous ses aspects. " +
-                   "Le tableau comprend les plan\u00e8tes, les corps suppl\u00e9mentaires (n\u0153uds, Lilith, Chiron, ast\u00e9ro\u00efdes), l'Ascendant et le Milieu du Ciel."
+            Text = Textes.T("Cliquez sur une case : aspect ; sur une case de la diagonale : position du corps (avec maison) ; sur un en-t\u00eate : tous ses aspects. ") +
+                   Textes.T("Le tableau comprend les plan\u00e8tes, les corps suppl\u00e9mentaires (n\u0153uds, Lilith, Chiron, ast\u00e9ro\u00efdes), l'Ascendant et le Milieu du Ciel.")
         };
         ZoomTexte.Branche(tx);
         tx.Select(0, 0);
@@ -141,7 +141,7 @@ public class TableauAspectsForm : Form
                                   Cellule(-1, k), sf);
             g.Graphics.DrawString(corps[k].glyphe, fGly, new SolidBrush(coulTete), Cellule(k, -1), sf);
             if (k < 10)   // noms des planetes au-dessus ; les autres corps : glyphe suffit
-                g.Graphics.DrawString(Calcul.NomsPlanetes[k], fTxt, new SolidBrush(coulTete),
+                g.Graphics.DrawString(Textes.T(Calcul.NomsPlanetes[k]), fTxt, new SolidBrush(coulTete),
                                       new Rectangle(Marge + k * CS, Marge - 26, CS, 14), sf);
         }
 
@@ -191,35 +191,35 @@ public class TableauAspectsForm : Form
         {
             if (i == j) { tx.Text = PositionStr(i); return; }
             var a = Cherche(i, j);
-            tx.Text = a == null ? "Aucun aspect entre " + corps[i].nom + " et " + corps[j].nom + "."
+            tx.Text = a == null ? string.Format(Textes.T("Aucun aspect entre {0} et {1}."), corps[i].nom, corps[j].nom)
                                 : AspectStr(i, j, a.Value);
             return;
         }
         // en-tete : tous les aspects du corps
         int p = i >= 0 ? i : j;
-        var lignes = new List<string> { corps[p].nom + " \u2014 tous ses aspects :" };
+        var lignes = new List<string> { string.Format(Textes.T("{0} \u2014 tous ses aspects :"), corps[p].nom) };
         foreach (var a in aspects)
         {
             if (a.I == p) lignes.Add("   " + AspectStr(a.I, a.J, a));
             else if (a.J == p) lignes.Add("   " + AspectStr(a.J, a.I, a));
         }
-        if (lignes.Count == 1) lignes.Add("   (aucun)");
+        if (lignes.Count == 1) lignes.Add("   " + Textes.T("(aucun)"));
         tx.Text = string.Join("\r\n", lignes);
     }
 
     string AspectStr(int i, int j, Calcul.Aspect a) =>
         corps[i].nom + " " + Calcul.GlyphesAspects[a.Type] + " " +
-        corps[j].nom + "   (" + NomsAspects[a.Type] +
-        (a.Type >= 5 ? " mineur" : "") + ", orbe " + OrbStr(a.Orb) + ")";
+        corps[j].nom + "   (" + Textes.T(NomsAspects[a.Type]) +
+        (a.Type >= 5 ? " " + Textes.T("mineur") : "") + ", " + Textes.T("orbe") + " " + OrbStr(a.Orb) + ")";
 
     string PositionStr(int i)
     {
         var b = corps[i];
         int sg = Calcul.SigneDe(b.lon);
         int m = Calcul.MaisonDe(c, b.lon);
-        return b.nom + " : " + Calcul.NomsSignes[sg] + " " + DegMin(b.lon) +
-               (b.retro ? "  R (r\u00e9trograde)" : "") +
-               (m >= 1 ? "  \u2014 Maison " + m : "");
+        return b.nom + " : " + Textes.T(Calcul.NomsSignes[sg]) + " " + DegMin(b.lon) +
+               (b.retro ? "  " + Textes.T("R (r\u00e9trograde)") : "") +
+               (m >= 1 ? " " + Textes.T(" \u2014 Maison ") + m : "");
     }
 
     static string DegMin(double lon)

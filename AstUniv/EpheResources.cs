@@ -18,7 +18,7 @@ public static class EpheResources
     public static string Initialize(string root)
     {
         if (string.IsNullOrWhiteSpace(root))
-            throw new ArgumentException("Racine d'extraction absente.", nameof(root));
+            throw new ArgumentException(Textes.T("Racine d'extraction absente."), nameof(root));
         byte[] manifest = ReadManifest();
         List<ExpectedFile> files = ParseManifest(manifest);
         string fullRoot = Path.GetFullPath(root);
@@ -30,7 +30,7 @@ public static class EpheResources
             return destination; // réutilisation en lecture seule, sans réécriture
         }
         if (File.Exists(destination))
-            throw new InvalidDataException("Un fichier bloque le dossier du payload : " + destination);
+            throw new InvalidDataException(Textes.T("Un fichier bloque le dossier du payload : ") + destination);
 
         Directory.CreateDirectory(fullRoot);
         string staging = Path.Combine(fullRoot,
@@ -77,7 +77,7 @@ public static class EpheResources
 
     static Stream OpenResource(string name) =>
         typeof(EpheResources).Assembly.GetManifestResourceStream("AstUniv.EphePayload." + name)
-        ?? throw new InvalidDataException("Ressource embarquée absente : " + name);
+        ?? throw new InvalidDataException(Textes.T("Ressource embarquée absente : ") + name);
 
     static byte[] ReadManifest()
     {
@@ -86,10 +86,10 @@ public static class EpheResources
         source.CopyTo(memory);
         byte[] bytes = memory.ToArray();
         if (bytes.Length != ExpectedManifestBytes)
-            throw new InvalidDataException("Taille inattendue du manifeste du payload.");
+            throw new InvalidDataException(Textes.T("Taille inattendue du manifeste du payload."));
         string hash = Convert.ToHexString(SHA256.HashData(bytes));
         if (!string.Equals(hash, PayloadId, StringComparison.OrdinalIgnoreCase))
-            throw new InvalidDataException("Empreinte du manifeste du payload incorrecte.");
+            throw new InvalidDataException(Textes.T("Empreinte du manifeste du payload incorrecte."));
         return bytes;
     }
 
@@ -97,10 +97,10 @@ public static class EpheResources
     {
         string text = Encoding.UTF8.GetString(bytes);
         if (text.Length == 0 || text[0] == '\uFEFF' || text.Contains('\r') || !text.EndsWith("\n"))
-            throw new InvalidDataException("Manifeste non canonique.");
+            throw new InvalidDataException(Textes.T("Manifeste non canonique."));
         string[] lines = text.Substring(0, text.Length - 1).Split('\n');
         if (lines.Length != 16)
-            throw new InvalidDataException("Nombre de lignes inattendu dans le manifeste.");
+            throw new InvalidDataException(Textes.T("Nombre de lignes inattendu dans le manifeste."));
 
         int index = 0;
         ExpectLine(lines[index++], "ASTUNIV-EPHE-PAYLOAD\t1");
@@ -113,15 +113,15 @@ public static class EpheResources
         for (int i = 0; i < 10; i++)
         {
             string[] parts = lines[index++].Split('\t');
-            Require(parts.Length == 5 && parts[0] == "file", "Ligne de fichier invalide.");
+            Require(parts.Length == 5 && parts[0] == "file", Textes.T("Ligne de fichier invalide."));
             string name = parts[1];
-            Require(SafeName(name), "Nom de fichier dangereux dans le manifeste.");
+            Require(SafeName(name), Textes.T("Nom de fichier dangereux dans le manifeste."));
             Require(long.TryParse(parts[2], NumberStyles.None, CultureInfo.InvariantCulture,
-                out long size) && size > 0, "Taille invalide dans le manifeste.");
-            Require(IsHex(parts[3], 8), "CRC32 invalide dans le manifeste.");
-            Require(IsHex(parts[4], 64), "SHA-256 invalide dans le manifeste.");
+                out long size) && size > 0, Textes.T("Taille invalide dans le manifeste."));
+            Require(IsHex(parts[3], 8), Textes.T("CRC32 invalide dans le manifeste."));
+            Require(IsHex(parts[4], 64), Textes.T("SHA-256 invalide dans le manifeste."));
             if (files.Count > 0 && string.CompareOrdinal(files[^1].Name, name) >= 0)
-                throw new InvalidDataException("Fichiers non triés ou dupliqués dans le manifeste.");
+                throw new InvalidDataException(Textes.T("Fichiers non triés ou dupliqués dans le manifeste."));
             files.Add(new ExpectedFile(name, size, parts[4]));
         }
 
@@ -130,20 +130,20 @@ public static class EpheResources
             long.TryParse(total[1], NumberStyles.None, CultureInfo.InvariantCulture,
                 out long expectedTotal) && expectedTotal == ExpectedTotalBytes &&
             files.Sum(file => file.Bytes) == ExpectedTotalBytes && index == lines.Length,
-            "Total invalide dans le manifeste.");
+            Textes.T("Total invalide dans le manifeste."));
         return files;
     }
 
     static void ExpectLine(string actual, string expected)
     {
-        Require(actual == expected, "En-tête de manifeste inattendu.");
+        Require(actual == expected, Textes.T("En-tête de manifeste inattendu."));
     }
 
     static void ExpectHexLine(string line, string key)
     {
         string[] parts = line.Split('\t');
         Require(parts.Length == 2 && parts[0] == key && IsHex(parts[1], 64),
-            "Empreinte invalide dans le manifeste : " + key);
+            Textes.T("Empreinte invalide dans le manifeste : ") + key);
     }
 
     static bool SafeName(string name) =>
@@ -168,17 +168,17 @@ public static class EpheResources
     {
         var info = new FileInfo(path);
         if (!info.Exists || info.Length != expected.Bytes)
-            throw new InvalidDataException("Fichier absent ou de taille incorrecte : " + expected.Name);
+            throw new InvalidDataException(Textes.T("Fichier absent ou de taille incorrecte : ") + expected.Name);
         using Stream stream = File.OpenRead(path);
         string hash = Convert.ToHexString(SHA256.HashData(stream));
         if (!string.Equals(hash, expected.Sha256, StringComparison.OrdinalIgnoreCase))
-            throw new InvalidDataException("Empreinte incorrecte : " + expected.Name);
+            throw new InvalidDataException(Textes.T("Empreinte incorrecte : ") + expected.Name);
     }
 
     static void VerifyDirectory(string path, byte[] manifest, List<ExpectedFile> files)
     {
         if (!Directory.Exists(path))
-            throw new InvalidDataException("Dossier du payload absent : " + path);
+            throw new InvalidDataException(Textes.T("Dossier du payload absent : ") + path);
         var expectedNames = files.Select(file => file.Name)
             .Concat(new[] { "payload.manifest" }).ToHashSet(StringComparer.Ordinal);
         string[] actualNames = Directory.GetFiles(path, "*", SearchOption.TopDirectoryOnly)
@@ -186,9 +186,9 @@ public static class EpheResources
         if (actualNames.Length != expectedNames.Count ||
             actualNames.Any(name => !expectedNames.Contains(name)) ||
             Directory.GetDirectories(path).Length != 0)
-            throw new InvalidDataException("Inventaire inattendu dans le dossier du payload : " + path);
+            throw new InvalidDataException(Textes.T("Inventaire inattendu dans le dossier du payload : ") + path);
         if (!File.ReadAllBytes(Path.Combine(path, "payload.manifest")).SequenceEqual(manifest))
-            throw new InvalidDataException("Manifeste local différent : " + path);
+            throw new InvalidDataException(Textes.T("Manifeste local différent : ") + path);
         foreach (ExpectedFile file in files)
             VerifyFile(Path.Combine(path, file.Name), file);
     }

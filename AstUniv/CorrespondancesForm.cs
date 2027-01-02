@@ -21,9 +21,9 @@ public class CorrespondancesForm : Form
         arbre.ExpandAll();
 
         var bas = new Panel { Dock = DockStyle.Bottom, Height = 38 };
-        var bCopier = new Button { Text = "Copier tout", Left = 8, Top = 5, Width = 110 };
+        var bCopier = new Button { Text = Textes.T("Copier tout"), Left = 8, Top = 5, Width = 110 };
         bCopier.Click += (s, e) => Clipboard.SetText(TexteArbre());
-        var bFermer = new Button { Text = "Fermer", Left = 128, Top = 5, Width = 90,
+        var bFermer = new Button { Text = Textes.T("Fermer"), Left = 128, Top = 5, Width = 90,
                                    DialogResult = DialogResult.Cancel };
         bas.Controls.Add(bCopier);
         bas.Controls.Add(bFermer);

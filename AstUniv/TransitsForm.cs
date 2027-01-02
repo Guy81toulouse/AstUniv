@@ -28,7 +28,8 @@ public class TransitsForm : Form
     readonly int annee, nbJours, hLigne, hEntete, hTotale;
     readonly string titre;
 
-    const int MG = 110;     // marge gauche (nom de la cible)
+    readonly int MG;        // marge gauche (colonne nom + glyphe), mesuree
+    readonly int xGlyphe;   // x du glyphe de la cible, cale avant la frise
     const int MD = 16;      // marge droite
     const int HT = 46;      // hauteur de l'entete (titre + mois)
     const int LH = 24;      // hauteur minimale d'une ligne
@@ -72,6 +73,18 @@ public class TransitsForm : Form
             if (!place) lig.Lanes.Add(new List<Calcul.Transit> { t });
         }
 
+        // colonne des noms dimensionnee sur le nom le plus long dans la
+        // langue affichee (sinon les noms longs mordent sur le glyphe) ;
+        // le glyphe est cale a droite, juste avant le debut de la frise
+        float maxNom = 0, maxGlyphe = 0;
+        foreach (var lig in lignes)
+        {
+            maxNom = Math.Max(maxNom, TextRenderer.MeasureText(Textes.T(lig.Nom), fNom).Width);
+            maxGlyphe = Math.Max(maxGlyphe, TextRenderer.MeasureText(lig.Glyphe, fGlyphe).Width);
+        }
+        MG = Math.Max(110, (int)Math.Ceiling(4 + maxNom + 12 + maxGlyphe + 10));
+        xGlyphe = MG - (int)Math.Ceiling(maxGlyphe) - 10;
+
         // hauteurs mesurees dans la police reellement utilisee
         hLigne = Math.Max(LH, TextRenderer.MeasureText("Ag \u2609 \u25b3 AC", fGlyphe).Height + 9);
         hEntete = Math.Max(HT, TextRenderer.MeasureText(titre, fTitre).Height +
@@ -101,8 +114,7 @@ public class TransitsForm : Form
         // noms des mois, colonnes verticales aux bords de mois
         int[] djm = { 31, DateTime.IsLeapYear(annee) ? 29 : 28, 31, 30, 31, 30,
                       31, 31, 30, 31, 30, 31 };
-        string[] mois = { "janv", "f\u00e9vr", "mars", "avr", "mai", "juin",
-                          "juil", "ao\u00fbt", "sept", "oct", "nov", "d\u00e9c" };
+        string[] mois = Textes.MoisCourts;
         int yMois = hEntete - TextRenderer.MeasureText("janvier", fMois).Height - 2;
         double cum = 0;
         for (int m = 0; m < 12; m++)
@@ -129,8 +141,8 @@ public class TransitsForm : Form
             using (var pen = new Pen(Color.FromArgb(210, 210, 220)))
                 g.DrawLine(pen, 0, y, w, y);
             int yc = y + (nLanes * hLigne - fNom.Height) / 2;
-            g.DrawString(lig.Nom, fNom, Brushes.Black, 4, yc);
-            g.DrawString(lig.Glyphe, fGlyphe, Brushes.Black, 84, yc);
+            g.DrawString(Textes.T(lig.Nom), fNom, Brushes.Black, 4, yc);
+            g.DrawString(lig.Glyphe, fGlyphe, Brushes.Black, xGlyphe, yc);
 
             for (int k = 0; k < lig.Lanes.Count; k++)
             {

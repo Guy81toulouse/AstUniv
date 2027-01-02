@@ -20,7 +20,7 @@ public class BagRtsisForm : Form
         hommeDemandeur = homme;
         nomFixe = thDemandeur != null ? thDemandeur.Nom : "";
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        Text = "Bag rtsis \u2014 compatibilit\u00e9 de couple";
+        Text = Textes.T("Bag rtsis — compatibilité de couple");
         FormBorderStyle = FormBorderStyle.FixedDialog;
         StartPosition = FormStartPosition.CenterParent;
         MaximizeBox = false;
@@ -29,14 +29,14 @@ public class BagRtsisForm : Form
 
         var l1 = new Label
         {
-            Text = homme ? "Homme (mari\u00e9) : " + nomFixe
-                         : "Femme (\u00e9pouse) : " + nomFixe,
+            Text = homme ? Textes.T("Homme (marié) :") + " " + nomFixe
+                         : Textes.T("Femme (épouse) :") + " " + nomFixe,
             Left = 12, Top = 15, AutoSize = true,
             Font = new Font(Font, FontStyle.Bold)
         };
         var l2 = new Label
         {
-            Text = homme ? "Femme (\u00e9pouse) :" : "Homme (mari\u00e9) :",
+            Text = homme ? Textes.T("Femme (épouse) :") : Textes.T("Homme (marié) :"),
             Left = 12, Top = 48, AutoSize = true
         };
         cbPartner = new ComboBox { Left = 140, Top = 45, Width = 250,
@@ -47,9 +47,9 @@ public class BagRtsisForm : Form
         if (noms.Length > (def == 0 ? 1 : 0))
             cbPartner.SelectedIndex = def == 0 ? 1 : 0;
 
-        var bOk = new Button { Text = "Calculer", Left = 140, Top = 80, Width = 115 };
+        var bOk = new Button { Text = Textes.T("Calculer"), Left = 140, Top = 80, Width = 115 };
         bOk.Click += (s, e) => Calculer();
-        var bAn = new Button { Text = "Annuler", Left = 275, Top = 80, Width = 115, DialogResult = DialogResult.Cancel };
+        var bAn = new Button { Text = Textes.T("Annuler"), Left = 275, Top = 80, Width = 115, DialogResult = DialogResult.Cancel };
         bAn.Click += (s, e) => Close();
         AcceptButton = bOk;
         CancelButton = bAn;
@@ -68,22 +68,22 @@ public class BagRtsisForm : Form
         string nomF = hommeDemandeur ? nomPartner : nomFixe;
         if (nomH == nomF)
         {
-            MessageBox.Show(this, "Choisissez deux th\u00e8mes diff\u00e9rents.", "Bag rtsis");
+            MessageBox.Show(this, Textes.T("Choisissez deux thèmes différents."), Textes.T("Bag rtsis"));
             return;
         }
         var cH = CarteDepuisDb(nomH);
         var cF = CarteDepuisDb(nomF);
         if (cH == null || cF == null)
         {
-            MessageBox.Show(this, "Lieu introuvable dans la base pour un des th\u00e8mes.", "Bag rtsis");
+            MessageBox.Show(this, Textes.T("Lieu introuvable dans la base pour un des thèmes."), Textes.T("Bag rtsis"));
             return;
         }
         if (!cH.Ok || !cF.Ok)
         {
-            MessageBox.Show(this, "Th\u00e8me indisponible : " + (!cH.Ok ? cH.Erreur : cF.Erreur), "Bag rtsis");
+            MessageBox.Show(this, Textes.T("Thème indisponible : ") + (!cH.Ok ? cH.Erreur : cF.Erreur), Textes.T("Bag rtsis"));
             return;
         }
-        var rapport = new DirectionsForm("Bag rtsis \u2014 " + nomH + " / " + nomF,
+        var rapport = new DirectionsForm(Textes.T("Bag rtsis") + " — " + nomH + " / " + nomF,
                                          Calcul.BagRtsis(cH, cF, nomH, nomF));
         rapport.Show(Owner);   // proprietaire = fenetre du theme (sinon aucun)
         Close();

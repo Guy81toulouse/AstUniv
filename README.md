@@ -11,6 +11,7 @@ Logiciel d'astrologie **occidentale, védique, chinoise et tibétaine** — appl
 - Calculs astronomiques par **Swiss Ephemeris**, avec payload d'éphémérides embarqué (`AstUniv/EphePayload/`, plage 1500–2501 ; empreintes dans `payload.manifest`).
 - Base de travail **SQLite** `AstUnivDB.db` (même structure que l'application d'origine).
 - Aide : la touche **F1** ouvre le mode d'emploi en ligne sur astuniv.org ; le menu **Aide hors ligne** ouvre le guide intégré (sommaire cliquable, crédits et licences au §20).
+- **Interface anglaise (depuis 1.6.0)** : langue sélectionnable dans les préférences ; menus, fenêtres, fiches et aide intégrée traduits en anglais, et F1 ouvre alors le mode d'emploi en ligne en anglais.
 - **Aucun texte d'interprétation tiers n'est distribué** : des emplacements sont prévus pour vos textes personnels (mécanisme décrit dans `AstUniv/Textes/Chinois/LIRE-MOI.txt`).
 
 ## Compiler

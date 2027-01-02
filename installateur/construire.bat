@@ -29,7 +29,7 @@ if not exist "%ISCC%" (
 if errorlevel 1 goto erreur
 
 echo.
-echo Termine. L'installateur est : AstUniv-Setup-1.5.0.exe (dans ce dossier)
+echo Termine. L'installateur est : AstUniv-Setup-1.6.0.exe (dans ce dossier)
 echo (Pour monter le numero de version : editer astuniv.iss, ligne MaVersion.)
 pause
 exit /b 0

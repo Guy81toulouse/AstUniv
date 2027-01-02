@@ -18,6 +18,7 @@ public static class Prefs
     public static bool AspectsAngles = false;   // aspects des planetes aux angles ASC et MC (listes et textes)
     public static bool Etoiles = false;
     public static string NomsEtoiles = "Aldebaran, Regulus, Antares, Spica, Sirius, Vega";
+    public static string Langue = "fr";    // "fr" ou "en" : langue de l'interface (chantier version anglaise)
     public static int TailleGlyphes = 18;  // taille en points des glyphes (planetes et signes)
     public static Color CouleurAllumage = Color.FromArgb(255, 230, 80);  // allumage au clic gauche (roue)
     public static bool InverseSud = false; // hemisphere sud : inverser les signes (Belier <-> Balance...)
@@ -99,6 +100,7 @@ public static class Prefs
         public bool InverseSud { get; set; }
         public double[] Orbes { get; set; }
         public string VilleLunaire { get; set; }
+        public string Langue { get; set; }
         public double? LatLunaire { get; set; }
         public double? LonLunaire { get; set; }
     }
@@ -138,6 +140,7 @@ public static class Prefs
                 LatLunaire = d.LatLunaire.Value;
                 LonLunaire = d.LonLunaire.Value;
             }
+            if (!string.IsNullOrEmpty(d.Langue)) Langue = d.Langue;
             if (d.Orbes != null && d.Orbes.Length == OrbesDefaut.Length)
             {
                 var o = new double[OrbesDefaut.Length];
@@ -195,7 +198,8 @@ public static class Prefs
                 Orbes = Orbes,
                 VilleLunaire = VilleLunaire,
                 LatLunaire = LatLunaire,
-                LonLunaire = LonLunaire
+                LonLunaire = LonLunaire,
+                Langue = Langue
             };
             for (int i = 0; i < 12; i++)
                 d.Couleurs[i] = ColorTranslator.ToHtml(CouleursSignes[i]);

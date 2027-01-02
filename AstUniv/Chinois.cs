@@ -67,8 +67,8 @@ public static class Chinois
         return d.TryGetValue(nom, out var t) && t.Trim() != "" ? t : defaut;
     }
 
-    public static string TexteAnimal(string nom) => Texte(dicoAnimaux, nom, TextesAnimaux[nom]);
-    public static string TexteElement(string nom) => Texte(dicoElements, nom, AvisInterpretation);
+    public static string TexteAnimal(string nom) => Texte(dicoAnimaux, nom, Textes.T(TextesAnimaux[nom]));
+    public static string TexteElement(string nom) => Texte(dicoElements, nom, Textes.T(AvisInterpretation));
 
     // medaillon graphique d'un agent ("Bois", "Feu", "Terre", "Métal",
     // "Eau") : figure traditionnelle des cinq jungwa, image PNG embarquée
@@ -241,7 +241,7 @@ public static class Chinois
         int i = Array.IndexOf(XiuCar, car);
         if (i >= 0 && dicoXiu.TryGetValue(XiuPinyin[i], out t) && t.Trim() != "")
             return t;                          // cle acceptee aussi en pinyin
-        return AvisInterpretation;
+        return Textes.T(AvisInterpretation);
     }
     // ---- hexagramme natal du Yi King ----
     // regle retenue (validee) : trigramme superieur = pilier du Jour,
@@ -284,15 +284,15 @@ public static class Chinois
         return 1;
     }
 
-    public static string TexteHex(int n) => Texte(dicoHex, n.ToString(), AvisInterpretation);
+    public static string TexteHex(int n) => Texte(dicoHex, n.ToString(), Textes.T(AvisInterpretation));
     // Textes des 384 traits retires de la version open source.
     // Le fichier personnel Hexagrammes.txt reste prioritaire (cles
     // "[N trait K]") ; a defaut, AvisInterpretation est affiche.
     // Les 384 traits integres sont retires ; avis neutre par defaut.
 
-    public static string TexteTrait(int n, int k) => Texte(dicoHex, n + " trait " + k, AvisInterpretation);
+    public static string TexteTrait(int n, int k) => Texte(dicoHex, n + " trait " + k, Textes.T(AvisInterpretation));
 
-    public static string TexteImage(int n) => Texte(dicoHex, n + " image", AvisInterpretation);
+    public static string TexteImage(int n) => Texte(dicoHex, n + " image", Textes.T(AvisInterpretation));
 
     // ---- acces pour la fenetre Yi King (hexagramme natal et tirage) ----
 
@@ -318,7 +318,7 @@ public static class Chinois
     }
 
     public static string GlypheHex(int n) => ((char)(0x4DC0 + n - 1)).ToString();
-    public static string NomHex(int n) => HexFr[n - 1] + " (" + HexPinyin[n - 1] + ")";
+    public static string NomHex(int n) => Textes.T(HexFr[n - 1]) + " (" + HexPinyin[n - 1] + ")";
     public static string TrigrammeTxt(int t) =>
         TrigCar[t] + " " + TrigNom[t] + " (" + TrigImage[t] + ")";
 
@@ -370,7 +370,7 @@ public static class Chinois
         var lignes = new List<string>();
         if (c == null || !c.Ok)
         {
-            lignes.Add("Thème indisponible.");
+            lignes.Add(Textes.T("Thème indisponible."));
             return lignes;
         }
 
@@ -391,34 +391,34 @@ public static class Chinois
         string polarAn = troncAn % 2 == 0 ? "Yang" : "Yin";
         string animalAn = Calcul.AnimauxTib[brancheAn];
 
-        lignes.Add("THÈME CHINOIS (BA ZI) — LES 4 PILIERS DU DESTIN");
+        lignes.Add(Textes.T("THÈME CHINOIS (BA ZI) — LES 4 PILIERS DU DESTIN"));
         lignes.Add("");
-        lignes.Add("Le destin se lit dans quatre piliers : l'année, le mois, le");
-        lignes.Add("jour et l'heure de naissance. Chaque pilier associe un tronc");
-        lignes.Add("céleste (un des cinq éléments, Yang ou Yin) et une branche");
-        lignes.Add("terrestre (un des douze animaux). Le pilier du jour est le");
-        lignes.Add("plus personnel : c'est « soi ».");
+        lignes.Add(Textes.T("Le destin se lit dans quatre piliers : l'année, le mois, le"));
+        lignes.Add(Textes.T("jour et l'heure de naissance. Chaque pilier associe un tronc"));
+        lignes.Add(Textes.T("céleste (un des cinq éléments, Yang ou Yin) et une branche"));
+        lignes.Add(Textes.T("terrestre (un des douze animaux). Le pilier du jour est le"));
+        lignes.Add(Textes.T("plus personnel : c'est « soi »."));
         lignes.Add("");
-        lignes.Add("L'année solaire chinoise commence à Lichun (le « réveil du");
-        lignes.Add("printemps », vers le 4 février) : les naissances du 1er janvier");
-        lignes.Add("au 4 février relèvent du pilier de l'année précédente.");
+        lignes.Add(Textes.T("L'année solaire chinoise commence à Lichun (le « réveil du"));
+        lignes.Add(Textes.T("printemps », vers le 4 février) : les naissances du 1er janvier"));
+        lignes.Add(Textes.T("au 4 février relèvent du pilier de l'année précédente."));
         lignes.Add("");
-        lignes.Add("── PILIER DE L'ANNÉE (les ancêtres, la société, l'enfance) ──");
+        lignes.Add(Textes.T("── PILIER DE L'ANNÉE (les ancêtres, la société, l'enfance) ──"));
         lignes.Add("");
-        lignes.Add("  " + TroncTxt(troncAn) + " — " + animalAn);
+        lignes.Add("  " + TroncTxt(troncAn) + " — " + Textes.T(animalAn));
         lignes.Add("");
         lignes.Add("  " + TexteElement(elemAn));
-        lignes.Add("  Tronc " + polarAn.ToLowerInvariant() + " : " +
-            (troncAn % 2 == 0
-                ? "le mouvement va vers l'extérieur — initiative, expansion, affirmation."
-                : "le mouvement va vers l'intérieur — réceptivité, patience, maturation."));
+        lignes.Add(string.Format(Textes.T("  Tronc {0} : {1}"), polarAn.ToLowerInvariant(),
+            troncAn % 2 == 0
+                ? Textes.T("le mouvement va vers l'extérieur — initiative, expansion, affirmation.")
+                : Textes.T("le mouvement va vers l'intérieur — réceptivité, patience, maturation.")));
         lignes.Add("");
         lignes.Add("  " + TexteAnimal(animalAn));
         lignes.Add("");
 
-        Pilier(lignes, "PILIER DU MOIS (les parents, le milieu, la carrière)", troncM, animalM);
-        Pilier(lignes, "PILIER DU JOUR (soi-même, le conjoint, le mariage)", troncJ, animalJ);
-        Pilier(lignes, "PILIER DE L'HEURE (enfants, projets, seconde partie de vie)", troncH, brancheH);
+        Pilier(lignes, Textes.T("PILIER DU MOIS (les parents, le milieu, la carrière)"), troncM, animalM);
+        Pilier(lignes, Textes.T("PILIER DU JOUR (soi-même, le conjoint, le mariage)"), troncJ, animalJ);
+        Pilier(lignes, Textes.T("PILIER DE L'HEURE (enfants, projets, seconde partie de vie)"), troncH, brancheH);
 
         Equilibre(lignes, troncAn, troncM, troncJ, troncH);
 
@@ -427,16 +427,16 @@ public static class Chinois
         if (xi >= 0)
         {
             int pal = xi / 7;
-            lignes.Add("\u2500\u2500 DEMEURE LUNAIRE (XIU) \u2014 la Lune dans les 28 loges \u2500\u2500");
+            lignes.Add(Textes.T("── DEMEURE LUNAIRE (XIU) — la Lune dans les 28 loges ──"));
             lignes.Add("");
-            lignes.Add("  Xiu " + (xi + 1) + "/28 : " + XiuCar[xi] + " " + XiuPinyin[xi] +
-                       " \u2014 " + PalaisNoms[pal] + " (" + PalaisOrien[pal] + ", " +
-                       PalaisElem[pal] + ")");
+            lignes.Add(string.Format(Textes.T("  Xiu {0}/28 : {1} {2} — {3} ({4}, {5})"),
+                xi + 1, XiuCar[xi], XiuPinyin[xi], Textes.T(PalaisNoms[pal]),
+                Textes.T(PalaisOrien[pal]), Textes.T(PalaisElem[pal])));
             lignes.Add("");
-            lignes.Add("  Les 28 demeures se partagent en 4 palais de 7 : Dragon azur");
-            lignes.Add("  (Est, Bois), Tortue noire (Nord, Eau), Tigre blanc (Ouest,");
-            lignes.Add("  M\u00e9tal), Oiseau vermillon (Sud, Feu). La demeure de la Lune");
-            lignes.Add("  colore le temp\u00e9rament nocturne, l'imaginaire et le foyer.");
+            lignes.Add(Textes.T("  Les 28 demeures se partagent en 4 palais de 7 : Dragon azur"));
+            lignes.Add(Textes.T("  (Est, Bois), Tortue noire (Nord, Eau), Tigre blanc (Ouest,"));
+            lignes.Add(Textes.T("  Métal), Oiseau vermillon (Sud, Feu). La demeure de la Lune"));
+            lignes.Add(Textes.T("  colore le tempérament nocturne, l'imaginaire et le foyer."));
             lignes.Add("");
             foreach (var tx in TexteXiu(XiuCar[xi]).Split('\n'))
                 lignes.Add(tx == "" ? "" : "  " + tx);
@@ -448,35 +448,35 @@ public static class Chinois
         int numHex = NumeroHexagramme(trigSup, trigInf);
 
         lignes.Add("");
-        lignes.Add("\u2500\u2500 HEXAGRAMME NATAL (YI KING) \u2500\u2500 " + (char)(0x4DC0 + numHex - 1) +
-            " N\u00ba " + numHex + " \u2500\u2500");
+        lignes.Add(string.Format(Textes.T("── HEXAGRAMME NATAL (YI KING) ── {0} Nº {1} ──"),
+            (char)(0x4DC0 + numHex - 1), numHex));
         lignes.Add("");
-        lignes.Add("  " + HexFr[numHex - 1] + " (" + HexPinyin[numHex - 1] + ")");
-        lignes.Add("  Trigramme sup\u00e9rieur " + TrigCar[trigSup] + " " + TrigNom[trigSup] +
-            " (" + TrigImage[trigSup] + ") \u2014 pilier du Jour");
-        lignes.Add("  Trigramme inf\u00e9rieur " + TrigCar[trigInf] + " " + TrigNom[trigInf] +
-            " (" + TrigImage[trigInf] + ") \u2014 pilier de l'Heure");
+        lignes.Add("  " + Textes.T(HexFr[numHex - 1]) + " (" + HexPinyin[numHex - 1] + ")");
+        lignes.Add(string.Format(Textes.T("  Trigramme supérieur {0} {1} ({2}) — pilier du Jour"),
+            TrigCar[trigSup], TrigNom[trigSup], Textes.T(TrigImage[trigSup])));
+        lignes.Add(string.Format(Textes.T("  Trigramme inférieur {0} {1} ({2}) — pilier de l'Heure"),
+            TrigCar[trigInf], TrigNom[trigInf], Textes.T(TrigImage[trigInf])));
         lignes.Add("");
         for (int k = 6; k >= 1; k--)
         {
             int trig = k >= 4 ? trigSup : trigInf;
-            string trait = TrigTraits[trig][(k - 1) % 3] == '1' ? "\u2500\u2500\u2500\u2500\u2500\u2500\u2500" : "\u2500\u2500\u2500 \u2500\u2500\u2500";
-            lignes.Add("  " + trait + "   Trait " + k + " \u2014 " +
-                (k >= 4 ? "Jour" : "Heure"));
+            string trait = TrigTraits[trig][(k - 1) % 3] == '1' ? "───────" : "─── ───";
+            lignes.Add("  " + trait + "   " + string.Format(Textes.T("Trait {0} — {1}"), k,
+                k >= 4 ? Textes.T("Jour") : Textes.T("Heure")));
         }
         lignes.Add("");
-        lignes.Add("  Jugement : " + TexteHex(numHex));
+        lignes.Add("  " + Textes.T("Jugement : ") + TexteHex(numHex));
         lignes.Add("");
 
-        lignes.Add("LES 12 BRANCHES (animaux) dans l'ordre : Souris, Bœuf, Tigre,");
-        lignes.Add("Lièvre, Dragon, Serpent, Cheval, Mouton, Singe, Oiseau, Chien,");
-        lignes.Add("Cochon — le cycle de soixante ans marie les 10 troncs et les 12");
-        lignes.Add("branches ; il recommence à Bois Yang — Souris (1984, 2044...).");
+        lignes.Add(Textes.T("LES 12 BRANCHES (animaux) dans l'ordre : Souris, Bœuf, Tigre,"));
+        lignes.Add(Textes.T("Lièvre, Dragon, Serpent, Cheval, Mouton, Singe, Oiseau, Chien,"));
+        lignes.Add(Textes.T("Cochon — le cycle de soixante ans marie les 10 troncs et les 12"));
+        lignes.Add(Textes.T("branches ; il recommence à Bois Yang — Souris (1984, 2044...)."));
         lignes.Add("");
-        lignes.Add("Vos textes : les dossiers Textes\\Chinois (Animaux.txt,");
-        lignes.Add("Elements.txt, Xiu.txt, Hexagrammes.txt, format [Nom] ou");
-        lignes.Add("[caractere] puis texte) remplacent ces textes int\u00e9gr\u00e9s,");
-        lignes.Add("article par article, \u00e9dit\u00e9s dans Notepad++ (UTF-8).");
+        lignes.Add(Textes.T("Vos textes : les dossiers Textes\\Chinois (Animaux.txt,"));
+        lignes.Add(Textes.T("Elements.txt, Xiu.txt, Hexagrammes.txt, format [Nom] ou"));
+        lignes.Add(Textes.T("[caractere] puis texte) remplacent ces textes intégrés,"));
+        lignes.Add(Textes.T("article par article, édités dans Notepad++ (UTF-8)."));
         return lignes;
     }
 
@@ -494,19 +494,19 @@ public static class Chinois
         var nb = new int[5];
         foreach (int e in els) nb[e]++;
 
-        lignes.Add("LES CINQ AGENTS DANS LES 4 PILIERS");
+        lignes.Add(Textes.T("LES CINQ AGENTS DANS LES 4 PILIERS"));
         lignes.Add("");
-        lignes.Add("  Sheng (engendrement) : Bois -> Feu -> Terre -> Métal -> Eau -> Bois");
-        lignes.Add("  Ke (contrôle) : Bois -> Terre -> Eau -> Feu -> Métal -> Bois");
+        lignes.Add(Textes.T("  Sheng (engendrement) : Bois -> Feu -> Terre -> Métal -> Eau -> Bois"));
+        lignes.Add(Textes.T("  Ke (contrôle) : Bois -> Terre -> Eau -> Feu -> Métal -> Bois"));
         lignes.Add("");
 
         var presents = new List<string>();
-        for (int e = 0; e < 5; e++) if (nb[e] > 0) presents.Add(Calcul.ElementsTib[e] + " x" + nb[e]);
+        for (int e = 0; e < 5; e++) if (nb[e] > 0) presents.Add(Textes.T(Calcul.ElementsTib[e]) + " x" + nb[e]);
         var absents = new List<int>();
         for (int e = 0; e < 5; e++) if (nb[e] == 0) absents.Add(e);
-        lignes.Add("  Présents : " + string.Join("   ", presents) +
-                   (absents.Count > 0 ? "   (absents : " +
-                    string.Join(", ", absents.ConvertAll(e => Calcul.ElementsTib[e])) + ")" : ""));
+        lignes.Add(string.Format(Textes.T("  Présents : {0}{1}"), string.Join("   ", presents),
+                   absents.Count > 0 ? string.Format(Textes.T("   (absents : {0})"),
+                       string.Join(", ", absents.ConvertAll(e => Textes.T(Calcul.ElementsTib[e])))) : ""));
         lignes.Add("");
 
         int max = nb.Max();
@@ -514,32 +514,35 @@ public static class Chinois
         {
             var dom = new List<int>();
             for (int e = 0; e < 5; e++) if (nb[e] == max) dom.Add(e);
-            lignes.Add("  Agent dominant : " + string.Join(", ", dom.ConvertAll(e => Calcul.ElementsTib[e])) +
-                       " — " + QualiteAgent(Calcul.ElementsTib[dom[0]]) + " :");
-            lignes.Add("  ces qualités colorent l'ensemble du destin.");
+            lignes.Add(string.Format(Textes.T("  Agent dominant : {0} — {1} :"),
+                string.Join(", ", dom.ConvertAll(e => Textes.T(Calcul.ElementsTib[e]))),
+                QualiteAgent(Calcul.ElementsTib[dom[0]])));
+            lignes.Add(Textes.T("  ces qualités colorent l'ensemble du destin."));
         }
         if (absents.Count > 0)
         {
-            lignes.Add("  Agent absent : " + string.Join(", ", absents.ConvertAll(e => Calcul.ElementsTib[e])) +
-                       " — " + QualiteAgent(Calcul.ElementsTib[absents[0]]) + " :");
-            lignes.Add("  qualité à développer, à chercher dans l'entourage ou dans");
-            lignes.Add("  les années qui l'apportent.");
+            lignes.Add(string.Format(Textes.T("  Agent absent : {0} — {1} :"),
+                string.Join(", ", absents.ConvertAll(e => Textes.T(Calcul.ElementsTib[e]))),
+                QualiteAgent(Calcul.ElementsTib[absents[0]])));
+            lignes.Add(Textes.T("  qualité à développer, à chercher dans l'entourage ou dans"));
+            lignes.Add(Textes.T("  les années qui l'apportent."));
         }
         lignes.Add("");
 
         int elJ = troncJ / 2;
-        lignes.Add("  L'agent du Jour (soi) face aux autres piliers :");
+        lignes.Add(Textes.T("  L'agent du Jour (soi) face aux autres piliers :"));
         lignes.Add("");
         for (int i = 0; i < 4; i++)
         {
             if (i == 2) continue;       // le pilier du Jour lui-meme
             int r = ((els[i] - elJ) % 5 + 5) % 5;
-            string rel = r == 0 ? "même agent — renforce le Jour (excès possible)"
-                      : r == 1 ? "le Jour l'engendre — énergie donnée à ce domaine"
-                      : r == 2 ? "le Jour le contrôle — maîtrise de ce domaine"
-                      : r == 3 ? "il contrôle le Jour — contrainte venant de ce domaine"
-                               : "il engendre le Jour — soutien reçu de ce domaine";
-            lignes.Add("    " + noms[i] + " (" + Calcul.ElementsTib[els[i]] + ") : " + rel);
+            string rel = r == 0 ? Textes.T("même agent — renforce le Jour (excès possible)")
+                      : r == 1 ? Textes.T("le Jour l'engendre — énergie donnée à ce domaine")
+                      : r == 2 ? Textes.T("le Jour le contrôle — maîtrise de ce domaine")
+                      : r == 3 ? Textes.T("il contrôle le Jour — contrainte venant de ce domaine")
+                               : Textes.T("il engendre le Jour — soutien reçu de ce domaine");
+            lignes.Add(string.Format(Textes.T("    {0} ({1}) : {2}"), Textes.T(noms[i]),
+                Textes.T(Calcul.ElementsTib[els[i]]), rel));
         }
         lignes.Add("");
     }
@@ -547,11 +550,11 @@ public static class Chinois
     // qualite essentielle de chaque agent (phrase courte)
     static string QualiteAgent(string elem) => elem switch
     {
-        "Bois" => "croissance, initiative, élan",
-        "Feu" => "expansion, enthousiasme, rayonnement",
-        "Terre" => "stabilité, enracinement, patience",
-        "Métal" => "structure, précision, justesse",
-        _ => "adaptation, écoute, profondeur"      // Eau
+        "Bois" => Textes.T("croissance, initiative, élan"),
+        "Feu" => Textes.T("expansion, enthousiasme, rayonnement"),
+        "Terre" => Textes.T("stabilité, enracinement, patience"),
+        "Métal" => Textes.T("structure, précision, justesse"),
+        _ => Textes.T("adaptation, écoute, profondeur")      // Eau
     };
 
     // bloc d'un pilier du mois, du jour ou de l'heure : tronc complet
@@ -562,7 +565,7 @@ public static class Chinois
         string anim = Calcul.AnimauxTib[animal];
         lignes.Add("── " + titre + " ──");
         lignes.Add("");
-        lignes.Add("  " + TroncTxt(tronc) + " — " + anim);
+        lignes.Add("  " + TroncTxt(tronc) + " — " + Textes.T(anim));
         lignes.Add("");
         lignes.Add("  " + TexteElement(elem));
         lignes.Add("  " + TexteAnimal(anim));
@@ -571,5 +574,5 @@ public static class Chinois
 
     // texte d'un tronc celeste classique : element + polarite
     static string TroncTxt(int t) =>
-        Calcul.ElementsTib[t / 2] + " " + (t % 2 == 0 ? "Yang" : "Yin");
+        Textes.T(Calcul.ElementsTib[t / 2]) + " " + (t % 2 == 0 ? "Yang" : "Yin");
 }

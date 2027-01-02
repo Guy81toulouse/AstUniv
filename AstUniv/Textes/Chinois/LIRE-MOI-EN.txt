@@ -1,0 +1,46 @@
+Personal texts of the Chinese chart (Ba Zi)
+==========================================
+
+The program keeps the calculations and factual tables. The old
+built-in interpretations have been removed and replaced by a neutral notice.
+To add your own texts, create in THIS folder:
+
+  Animaux.txt   — sections [Souris], [Boeuf], [Tigre], [Lièvre],
+                  [Dragon], [Serpent], [Cheval], [Mouton], [Singe],
+                  [Oiseau], [Chien], [Cochon]
+  Elements.txt  — sections [Bois], [Feu], [Terre], [Métal], [Eau]
+  Xiu.txt       — sections [caractere] or [pinyin] for the 28 mansions
+
+Section format:
+
+  [Souris]
+  Your text here, on one or more lines.
+  The end of the text is the next [ line or the end of the file.
+
+Your file takes precedence article by article. For removed interpretations,
+the neutral notice is displayed in the absence of personal text; factual
+tables and calculations remain available.
+
+Do not copy the old third-party texts into it: use only your own
+personal texts or sources whose redistribution has been validated.
+
+Encoding: UTF-8 (Notepad++: Encoding > UTF-8).
+
+Yi King: hexagrams
+---------------------
+
+  Hexagrammes.txt - sections [N], [N image] and [N trait K], with N the
+  hexagram number (1 to 64, King Wen order) and K the line
+  number (1 to 6, from bottom to top):
+
+    [1]
+    Your personal judgment of hexagram 1.
+
+    [1 image]
+    Your personal image of hexagram 1.
+
+    [1 trait 3]
+    Your personal text of line 3 (displayed for a mutable line).
+
+The personal file takes precedence article by article; failing that, the neutral
+notice is displayed for removed interpretations.

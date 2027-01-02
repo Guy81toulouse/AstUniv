@@ -53,10 +53,10 @@ public class ChartForm : Form
     //      ou un corps de la roue -> arbre des correspondances
     //      astrologiques (maitres, exaltation, chute, disposant, corps
     //      dans le signe, aspects) ----
-    static readonly int[] CorrMaitreTrad = { 4, 3, 2, 1, 0, 2, 3, 4, 5, 6, 6, 5 };
-    // maitres modernes : Uranus gouverne Verseau ET Capricorne,
-    // Neptune Poissons ET Sagittaire, Pluton Scorpion ET Belier.
-    static readonly int[] CorrMaitreMod = { 9, 3, 2, 1, 0, 2, 3, 9, 8, 7, 7, 8 };
+    // maitres diurnes (logique Guy : cycle heliocentrique antihoraire) ; -1 = pas de maitre diurne
+    static readonly int[] CorrMaitreTrad = { 9, -1, -1, -1, 0, 2, 3, 4, 5, 6, 7, 8 };
+    // maitres nocturnes (logique Guy : cycle geocentrique horaire depuis la Lune en Cancer) ; -1 = aucun
+    static readonly int[] CorrMaitreMod = { 4, 3, 2, 1, -1, -1, -1, 9, 8, 7, 6, 5 };
     static readonly int[] CorrExalte = { 0, 1, -1, 5, -1, 2, 6, -1, -1, 4, -1, 3 };
     static readonly int[] CorrChute = { 6, 7, -1, 2, -1, 5, 0, -1, -1, 1, -1, 4 };
     static readonly string[] CorrElements = { "Feu", "Terre", "Air", "Eau" };
@@ -109,7 +109,7 @@ public class ChartForm : Form
         lieu = l;
         carteExterne = carte;
         entete = titre;
-        Text = titre ?? (th.Nom + " \u2014 Th\u00e8me natal");
+        Text = titre ?? (th.Nom + " \u2014 " + Textes.T("Thème natal"));
         ClientSize = new Size(1100, 760);
         StartPosition = FormStartPosition.CenterScreen;
         BackColor = Color.White;
@@ -123,7 +123,7 @@ public class ChartForm : Form
                               HorizontalScrollbar = true,
                               Font = new Font("Consolas", 10F) };
         var lateral = new Panel { Dock = DockStyle.Right, Width = 360 };
-        var bImprimer = new Button { Text = "Imprimer...", Dock = DockStyle.Top, Height = 32 };
+        var bImprimer = new Button { Text = Textes.T("Imprimer..."), Dock = DockStyle.Top, Height = 32 };
         bImprimer.Click += (s, e) => Imprimer();
         lateral.Controls.Add(liste);
         lateral.Controls.Add(bImprimer);
@@ -138,12 +138,12 @@ public class ChartForm : Form
 
         // menu Voir : positions planetaires actuelles (cyan, pourtour)
         var menu = new MenuStrip { GripStyle = ToolStripGripStyle.Hidden };
-        var mOcc = new ToolStripMenuItem("Occidental");
-        var mTibM = new ToolStripMenuItem("Tib\u00e9tain");
-        var mVedM = new ToolStripMenuItem("V\u00e9dique");
-        var mChiM = new ToolStripMenuItem("Chinois");
-        var mOutils = new ToolStripMenuItem("Outils");
-        var miRts = new ToolStripMenuItem("R\u00e9volution solaire...");
+        var mOcc = new ToolStripMenuItem(Textes.T("Occidental"));
+        var mTibM = new ToolStripMenuItem(Textes.T("Tib\u00e9tain"));
+        var mVedM = new ToolStripMenuItem(Textes.T("V\u00e9dique"));
+        var mChiM = new ToolStripMenuItem(Textes.T("Chinois"));
+        var mOutils = new ToolStripMenuItem(Textes.T("Outils"));
+        var miRts = new ToolStripMenuItem(Textes.T("R\u00e9volution solaire..."));
         miRts.Click += (s, e) =>
         {
             using (var dlg = new SolaireForm(DateTime.Now.Year, "", true, false, lieu))
@@ -155,15 +155,15 @@ public class ChartForm : Form
                 var sr = Calcul.RevolutionSolaire(c, th, lSoleil, dlg.Annee);
                 if (!sr.Ok)
                 {
-                    MessageBox.Show(this, sr.Erreur, "R\u00e9volution solaire");
+                    MessageBox.Show(this, sr.Erreur, Textes.T("R\u00e9volution solaire"));
                     return;
                 }
                 new ChartForm(th, lSoleil, sr,
-                              th.Nom + " \u2014 R\u00e9volution solaire " + dlg.Annee).Show(this);
+                              th.Nom + " \u2014 " + Textes.T("Révolution solaire") + " " + dlg.Annee).Show(this);
             }
         };
         mOcc.DropDownItems.Add(miRts);
-        var miRts2 = new ToolStripMenuItem("Révolution solaire Don Neroman...");
+        var miRts2 = new ToolStripMenuItem(Textes.T("Révolution solaire Don Neroman..."));
         miRts2.Click += (s, e) =>
         {
             using (var dlg = new SolaireForm(DateTime.Now.Year, "", false))
@@ -172,15 +172,15 @@ public class ChartForm : Form
                 var rn = Calcul.RevolutionNeroman(c, th, lieu, dlg.Annee);
                 if (!rn.Ok)
                 {
-                    MessageBox.Show(this, rn.Erreur, "Révolution solaire Don Neroman");
+                    MessageBox.Show(this, rn.Erreur, Textes.T("Révolution solaire Don Neroman"));
                     return;
                 }
                 new ChartForm(th, lieu, rn,
-                              th.Nom + " — Révolution solaire Don Neroman " + dlg.Annee).Show(this);
+                              th.Nom + " — " + Textes.T("Révolution solaire Don Neroman") + " " + dlg.Annee).Show(this);
             }
         };
         mOcc.DropDownItems.Add(miRts2);
-        var miRl = new ToolStripMenuItem("Révolution lunaire...");
+        var miRl = new ToolStripMenuItem(Textes.T("Révolution lunaire..."));
         miRl.Click += (s, e) =>
         {
             // lieu de domification : l'endroit ou se trouve la personne au
@@ -204,34 +204,34 @@ public class ChartForm : Form
                 var rl = Calcul.RevolutionLunaire(c, lLune, dlg.Annee, dlg.Mois);
                 if (!rl.Ok)
                 {
-                    MessageBox.Show(this, rl.Erreur, "Révolution lunaire");
+                    MessageBox.Show(this, rl.Erreur, Textes.T("Révolution lunaire"));
                     return;
                 }
                 string[] nomsMois = { "janvier", "février", "mars", "avril", "mai", "juin",
                                       "juillet", "août", "septembre", "octobre", "novembre", "décembre" };
                 new ChartForm(th, lLune, rl,
-                              th.Nom + " — Révolution lunaire " + nomsMois[dlg.Mois - 1]
+                              th.Nom + " — " + Textes.T("Révolution lunaire") + " " + Textes.T(nomsMois[dlg.Mois - 1])
                               + " " + dlg.Annee).Show(this);
             }
         };
         mOcc.DropDownItems.Add(miRl);
-        var miTib = new ToolStripMenuItem("Th\u00e8me tib\u00e9tain...");
+        var miTib = new ToolStripMenuItem(Textes.T("Th\u00e8me tib\u00e9tain..."));
         miTib.Click += (s, e) =>
         {
             if (!c.Ok)
             {
-                MessageBox.Show(this, "Th\u00e8me indisponible", "Th\u00e8me tib\u00e9tain");
+                MessageBox.Show(this, Textes.T("Th\u00e8me indisponible"), Textes.T("Th\u00e8me tib\u00e9tain"));
                 return;
             }
             new TibetainForm(th, c).Show(this);
         };
         mTibM.DropDownItems.Add(miTib);
-        var miVed = new ToolStripMenuItem("Th\u00e8me v\u00e9dique...");
+        var miVed = new ToolStripMenuItem(Textes.T("Th\u00e8me v\u00e9dique..."));
         miVed.Click += (s, e) =>
         {
             if (!c.Ok)
             {
-                MessageBox.Show(this, "Th\u00e8me indisponible", "Th\u00e8me v\u00e9dique");
+                MessageBox.Show(this, Textes.T("Th\u00e8me indisponible"), Textes.T("Th\u00e8me v\u00e9dique"));
                 return;
             }
             new VediqueForm(th, c).Show(this);
@@ -241,7 +241,7 @@ public class ChartForm : Form
         // du theme tibetain (c'est un calcul tibetain, plus dans Voir)
         // transits annuels : sous-menu avec toutes les planetes lentes
         // ou une seule, pour se concentrer sur l'interpretation d'un transit
-        var miTr = new ToolStripMenuItem("Transits annuels");
+        var miTr = new ToolStripMenuItem(Textes.T("Transits annuels"));
         Action<string, string> OuvreTransits = (nomFiltre, glypheFiltre) =>
         {
             using (var dlg = new SolaireForm(DateTime.Now.Year, "", false))
@@ -252,16 +252,16 @@ public class ChartForm : Form
                     liste = liste.FindAll(t => t.NomTrans.StartsWith(nomFiltre));
                 if (liste.Count == 0)
                 {
-                    MessageBox.Show(this, "Aucun transit trouv\u00e9 pour " + dlg.Annee,
-                                    "Transits annuels");
+                    MessageBox.Show(this, Textes.T("Aucun transit trouvé pour ") + dlg.Annee,
+                                    Textes.T("Transits annuels"));
                     return;
                 }
-                string titreTr = th.Nom + " \u2014 Transits annuels " + dlg.Annee;
-                if (nomFiltre != null) titreTr += " \u2014 " + glypheFiltre + " " + nomFiltre;
+                string titreTr = th.Nom + " \u2014 " + Textes.T("Transits annuels") + " " + dlg.Annee;
+                if (nomFiltre != null) titreTr += " \u2014 " + glypheFiltre + " " + Textes.T(nomFiltre);
                 new TransitsForm(titreTr, liste, dlg.Annee).Show(this);
             }
         };
-        var miTrTous = new ToolStripMenuItem("Toutes les plan\u00e8tes...");
+        var miTrTous = new ToolStripMenuItem(Textes.T("Toutes les plan\u00e8tes..."));
         miTrTous.Click += (s, e) => OuvreTransits(null, null);
         miTr.DropDownItems.Add(miTrTous);
         string[][] transPlan =
@@ -272,7 +272,7 @@ public class ChartForm : Form
         };
         foreach (var tp in transPlan)
         {
-            var mi = new ToolStripMenuItem(tp[1] + " " + tp[0] + "...");
+            var mi = new ToolStripMenuItem(tp[1] + " " + Textes.T(tp[0]) + "...");
             string nomP = tp[0], glypheP = tp[1];
             mi.Click += (s, e) => OuvreTransits(nomP, glypheP);
             miTr.DropDownItems.Add(mi);
@@ -284,7 +284,7 @@ public class ChartForm : Form
             miTr.DropDownItems.Add(miL);
         }
         mOcc.DropDownItems.Add(miTr);
-        var miPos = new ToolStripMenuItem("Positions actuelles");
+        var miPos = new ToolStripMenuItem(Textes.T("Positions actuelles"));
         miPos.Click += (s, e) =>
         {
             positionsAct = !positionsAct;
@@ -293,28 +293,28 @@ public class ChartForm : Form
             roue.Invalidate();
         };
         mOcc.DropDownItems.Add(miPos);
-        var miTab = new ToolStripMenuItem("Tableau des aspects...");
+        var miTab = new ToolStripMenuItem(Textes.T("Tableau des aspects..."));
         miTab.Click += (s, e) =>
         {
-            if (c == null || !c.Ok) { MessageBox.Show(this, "Th\u00e8me indisponible", "Tableau des aspects"); return; }
+            if (c == null || !c.Ok) { MessageBox.Show(this, Textes.T("Th\u00e8me indisponible"), Textes.T("Tableau des aspects")); return; }
             new TableauAspectsForm(c, th).Show(this);
         };
         mOcc.DropDownItems.Add(miTab);
-        var miAspD = new ToolStripMenuItem("Aspects dat\u00e9s du ciel...");
+        var miAspD = new ToolStripMenuItem(Textes.T("Aspects dat\u00e9s du ciel..."));
         miAspD.Click += (s, e) => new AspectsDatesForm(th).Show(this);
         mOcc.DropDownItems.Add(miAspD);
-        var miMid = new ToolStripMenuItem("Points médians (midpoints)...");
+        var miMid = new ToolStripMenuItem(Textes.T("Points médians (midpoints)..."));
         miMid.Click += (s, e) =>
         {
-            if (c == null || !c.Ok) { MessageBox.Show(this, "Thème indisponible", "Points médians"); return; }
-            new DirectionsForm("Points médians — " + th.Nom, Calcul.Midpoints(c)).Show(this);
+            if (c == null || !c.Ok) { MessageBox.Show(this, Textes.T("Thème indisponible"), Textes.T("Points médians")); return; }
+            new DirectionsForm(Textes.T("Points médians") + " — " + th.Nom, Calcul.Midpoints(c)).Show(this);
         };
         mOcc.DropDownItems.Add(miMid);
 
-        var miHarm = new ToolStripMenuItem("Harmoniques...");
+        var miHarm = new ToolStripMenuItem(Textes.T("Harmoniques..."));
         miHarm.Click += (s, e) => new HarmoniqueForm(c, th).Show(this);
         mOcc.DropDownItems.Add(miHarm);
-        var miDir = new ToolStripMenuItem("Directions symboliques...");
+        var miDir = new ToolStripMenuItem(Textes.T("Directions symboliques..."));
         miDir.Click += (s, e) =>
         {
             int debS = th.Date != null && th.Date.Length >= 4 && int.TryParse(th.Date.Substring(0, 4), out int a0s)
@@ -323,22 +323,22 @@ public class ChartForm : Form
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 string[] cles = { "1 degr\u00e9 = 1 an", "pas moyen du Soleil", "pas du Soleil de naissance" };
-                var f = new DirectionsForm(th.Nom + " \u2014 Directions symboliques (" + dlg.Debut +
-                                           " \u00e0 " + dlg.Fin + ", cl\u00e9 : " + cles[dlg.Cle] + ")",
+                var f = new DirectionsForm(th.Nom + " \u2014 " + Textes.T("Directions symboliques") + " (" + dlg.Debut +
+                                           Textes.T(" à ") + dlg.Fin + Textes.T(", clé : ") + Textes.T(cles[dlg.Cle]) + ")",
                                            Calcul.DirectionsSymboliques(c, th, dlg.Debut, dlg.Fin, dlg.Cle));
                 f.Show(this);
             }
         };
         mOcc.DropDownItems.Add(miDir);
-        var miDir2 = new ToolStripMenuItem("Directions secondaires (progressions)...");
+        var miDir2 = new ToolStripMenuItem(Textes.T("Directions secondaires (progressions)..."));
         miDir2.Click += (s, e) => AfficheDirections("secondaires (progressions)",
                                (a, f) => Calcul.DirectionsSecondaires(c, th, a, f));
         mOcc.DropDownItems.Add(miDir2);
-        var miDir3 = new ToolStripMenuItem("Directions primaires...");
+        var miDir3 = new ToolStripMenuItem(Textes.T("Directions primaires..."));
         miDir3.Click += (s, e) => AfficheDirections("primaires",
                                (a, f) => Calcul.DirectionsPrimaires(c, th, a, f));
         mOcc.DropDownItems.Add(miDir3);
-        var miComp = new ToolStripMenuItem("Th\u00e8me compos\u00e9...");
+        var miComp = new ToolStripMenuItem(Textes.T("Th\u00e8me compos\u00e9..."));
         miComp.Click += (s, e) =>
         {
             // choix du second theme dans la base (hors theme courant)
@@ -347,13 +347,13 @@ public class ChartForm : Form
                 if (n != th.Nom) noms.Add(n);
             if (noms.Count == 0)
             {
-                MessageBox.Show(this, "Aucun autre th\u00e8me dans la base.",
-                                "Th\u00e8me compos\u00e9");
+                MessageBox.Show(this, Textes.T("Aucun autre th\u00e8me dans la base."),
+                                Textes.T("Th\u00e8me compos\u00e9"));
                 return;
             }
             var dlg = new Form
             {
-                Text = "Second th\u00e8me",
+                Text = Textes.T("Second th\u00e8me"),
                 ClientSize = new Size(380, 430),
                 StartPosition = FormStartPosition.CenterParent,
                 MaximizeBox = false,
@@ -364,7 +364,7 @@ public class ChartForm : Form
             foreach (var n in noms) lb.Items.Add(n);
             lb.SelectedIndex = 0;
             var bOk = new Button { Text = "OK", Left = 180, Top = 380, Width = 100, Height = 32, DialogResult = DialogResult.OK };
-            var bAn = new Button { Text = "Annuler", Left = 290, Top = 380, Width = 80, Height = 32, DialogResult = DialogResult.Cancel };
+            var bAn = new Button { Text = Textes.T("Annuler"), Left = 290, Top = 380, Width = 80, Height = 32, DialogResult = DialogResult.Cancel };
             dlg.Controls.Add(lb);
             dlg.Controls.Add(bOk);
             dlg.Controls.Add(bAn);
@@ -373,29 +373,29 @@ public class ChartForm : Form
             if (dlg.ShowDialog(this) != DialogResult.OK || lb.SelectedItem == null) return;
             if (!Db.ChercheTheme((string)lb.SelectedItem, out Theme th2))
             {
-                MessageBox.Show(this, "Th\u00e8me \"" + lb.SelectedItem + "\" introuvable.",
-                                "Th\u00e8me compos\u00e9");
+                MessageBox.Show(this, Textes.T("Thème \"") + lb.SelectedItem + Textes.T("\" introuvable."),
+                                Textes.T("Th\u00e8me compos\u00e9"));
                 return;
             }
             var lieu2 = Db.LieuDuTheme(th2);
             if (lieu2 == null)
             {
-                MessageBox.Show(this, "Lieu introuvable pour \"" + lb.SelectedItem + "\".",
-                                "Th\u00e8me compos\u00e9");
+                MessageBox.Show(this, Textes.T("Lieu introuvable pour \"") + lb.SelectedItem + "\".",
+                                Textes.T("Th\u00e8me compos\u00e9"));
                 return;
             }
             var c2 = Calcul.ThemeNatal(th2, lieu2);
             if (!c2.Ok)
             {
-                MessageBox.Show(this, c2.Erreur, "Th\u00e8me compos\u00e9");
+                MessageBox.Show(this, c2.Erreur, Textes.T("Th\u00e8me compos\u00e9"));
                 return;
             }
             var cc = Calcul.ThemeCompose(c, c2);
             new ChartForm(th, lieu, cc,
-                "Th\u00e8me compos\u00e9 \u2014 " + th.Nom + " + " + th2.Nom).Show(this);
+                Textes.T("Thème composé") + " \u2014 " + th.Nom + " + " + th2.Nom).Show(this);
         };
         mOcc.DropDownItems.Add(miComp);
-        var miPng = new ToolStripMenuItem("Exporter le th\u00e8me en image (PNG) ou PDF...");
+        var miPng = new ToolStripMenuItem(Textes.T("Exporter le th\u00e8me en image (PNG) ou PDF..."));
         miPng.ShortcutKeys = Keys.Control | Keys.G;   // G comme graphique
         miPng.Click += (s, e) =>
         {
@@ -406,7 +406,7 @@ public class ChartForm : Form
                           ? ch : '_';
             using (var dlg = new SaveFileDialog
             {
-                Filter = "Image PNG (*.png)|*.png|Document PDF (*.pdf)|*.pdf",
+                Filter = Textes.T("Image PNG (*.png)|*.png|Document PDF (*.pdf)|*.pdf"),
                 FileName = defaut + ".png"
             })
             {
@@ -416,29 +416,29 @@ public class ChartForm : Form
                 {
                     if (pdf) ExportePdf(dlg.FileName);
                     else ExportePng(dlg.FileName);
-                    MessageBox.Show(this, "Fichier enregistr\u00e9 :\n" + dlg.FileName,
-                                    "Export du th\u00e8me");
+                    MessageBox.Show(this, Textes.T("Fichier enregistré :\n") + dlg.FileName,
+                                    Textes.T("Export du th\u00e8me"));
                 }
                 catch (Exception ex)
                 {
                     MessageBox.Show(this,
-                        "Export impossible :\r\n" + ex.Message +
-                        (pdf ? "\r\n\r\nV\u00e9rifiez qu'une imprimante PDF (Microsoft Print to PDF) est install\u00e9e." : ""),
-                        "Export du th\u00e8me", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                        Textes.T("Export impossible :\r\n") + ex.Message +
+                        (pdf ? Textes.T("\r\n\r\nV\u00e9rifiez qu'une imprimante PDF (Microsoft Print to PDF) est install\u00e9e.") : ""),
+                        Textes.T("Export du th\u00e8me"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         };
-        var miSyn = new ToolStripMenuItem("Synastrie...");
+        var miSyn = new ToolStripMenuItem(Textes.T("Synastrie..."));
         miSyn.Click += (s, e) =>
         {
-            if (!ChoixSecondTheme("Synastrie")) return;
+            if (!ChoixSecondTheme(Textes.T("Synastrie"))) return;
             var c2 = Calcul.ThemeNatal(ThemeChoisi, LieuChoisi);
             if (!c2.Ok)
             {
-                MessageBox.Show(this, c2.Erreur, "Synastrie");
+                MessageBox.Show(this, c2.Erreur, Textes.T("Synastrie"));
                 return;
             }
-            new DirectionsForm("Synastrie \u2014 " + th.Nom + " + " + ThemeChoisi.Nom,
+            new DirectionsForm(Textes.T("Synastrie") + " \u2014 " + th.Nom + " + " + ThemeChoisi.Nom,
                                Calcul.Synastrie(c, c2)).Show(this);
         };
         mOcc.DropDownItems.Add(miSyn);
@@ -454,12 +454,12 @@ public class ChartForm : Form
             if (n != th.Nom) noms.Add(n);
         if (noms.Count == 0)
         {
-            MessageBox.Show(this, "Aucun autre th\u00e8me dans la base.", titre);
+            MessageBox.Show(this, Textes.T("Aucun autre th\u00e8me dans la base."), titre);
             return false;
         }
         var dlg = new Form
         {
-            Text = "Second th\u00e8me",
+            Text = Textes.T("Second th\u00e8me"),
             ClientSize = new Size(380, 430),
             StartPosition = FormStartPosition.CenterParent,
             MaximizeBox = false,
@@ -470,7 +470,7 @@ public class ChartForm : Form
         foreach (var n in noms) lb.Items.Add(n);
         lb.SelectedIndex = 0;
         var bOk = new Button { Text = "OK", Left = 180, Top = 380, Width = 100, Height = 32, DialogResult = DialogResult.OK };
-        var bAn = new Button { Text = "Annuler", Left = 290, Top = 380, Width = 80, Height = 32, DialogResult = DialogResult.Cancel };
+        var bAn = new Button { Text = Textes.T("Annuler"), Left = 290, Top = 380, Width = 80, Height = 32, DialogResult = DialogResult.Cancel };
         dlg.Controls.Add(lb);
         dlg.Controls.Add(bOk);
         dlg.Controls.Add(bAn);
@@ -479,13 +479,13 @@ public class ChartForm : Form
         if (dlg.ShowDialog(this) != DialogResult.OK || lb.SelectedItem == null) return false;
         if (!Db.ChercheTheme((string)lb.SelectedItem, out Theme th2))
         {
-            MessageBox.Show(this, "Th\u00e8me \"" + lb.SelectedItem + "\" introuvable.", titre);
+            MessageBox.Show(this, Textes.T("Thème \"") + lb.SelectedItem + Textes.T("\" introuvable."), titre);
             return false;
         }
         var lieu2 = Db.LieuDuTheme(th2);
         if (lieu2 == null)
         {
-            MessageBox.Show(this, "Lieu introuvable pour " + lb.SelectedItem + ".", titre);
+            MessageBox.Show(this, Textes.T("Lieu introuvable pour ") + lb.SelectedItem + ".", titre);
             return false;
         }
         ThemeChoisi = th2;
@@ -502,8 +502,8 @@ public class ChartForm : Form
         using (var dlg = new DirAskForm(debSave, DateTime.Now.Year))
         {
             if (dlg.ShowDialog(this) != DialogResult.OK) return;
-            var f = new DirectionsForm(th.Nom + " \u2014 Directions " + type +
-                                       " (" + dlg.Debut + " \u00e0 " + dlg.Fin + ")",
+            var f = new DirectionsForm(th.Nom + " \u2014 Directions " + Textes.T(type) +
+                                       " (" + dlg.Debut + Textes.T(" à ") + dlg.Fin + ")",
                                        calc(dlg.Debut, dlg.Fin));
             f.Show(this);
         }
@@ -514,12 +514,12 @@ public class ChartForm : Form
         menu.Items.Add(mTibM);
         menu.Items.Add(mVedM);
         menu.Items.Add(mChiM);
-        var miChi = new ToolStripMenuItem("Th\u00e8me chinois (Ba Zi)...");
+        var miChi = new ToolStripMenuItem(Textes.T("Th\u00e8me chinois (Ba Zi)..."));
         miChi.Click += (s, e) =>
         {
             if (!c.Ok)
             {
-                MessageBox.Show(this, "Th\u00e8me indisponible", "Th\u00e8me chinois");
+                MessageBox.Show(this, Textes.T("Th\u00e8me indisponible"), Textes.T("Th\u00e8me chinois"));
                 return;
             }
             new ChinoisForm(th, c).Show(this);
@@ -537,31 +537,31 @@ public class ChartForm : Form
 
         // menu contextuel au clic droit dans la fenetre du theme
         var menuCtx = new ContextMenuStrip();
-        var miDom = new ToolStripMenuItem("Signature plan\u00e9taire...");
+        var miDom = new ToolStripMenuItem(Textes.T("Signature plan\u00e9taire..."));
         miDom.Click += (s2, e2) =>
         {
             var lignesDom = Calcul.SignaturePlanetaire(c);
             if (lignesDom.Count == 0)
             {
-                MessageBox.Show(this, "Th\u00e8me indisponible", "Signature plan\u00e9taire");
+                MessageBox.Show(this, Textes.T("Th\u00e8me indisponible"), Textes.T("Signature plan\u00e9taire"));
                 return;
             }
-            new DirectionsForm("Signature plan\u00e9taire \u2014 " + th.Nom,
+            new DirectionsForm(Textes.T("Signature planétaire") + " \u2014 " + th.Nom,
                                lignesDom).Show(this);
         };
         menuCtx.Items.Add(miDom);
-        var miSym = new ToolStripMenuItem("Table des symboles...");
+        var miSym = new ToolStripMenuItem(Textes.T("Table des symboles..."));
         miSym.Click += (s2, e2) => new SymbolesForm().Show(this);
         menuCtx.Items.Add(miSym);
-        var miNak = new ToolStripMenuItem("Nakchatras");
+        var miNak = new ToolStripMenuItem(Textes.T("Nakchatras"));
         miNak.Click += (s2, e2) =>
         {
             if (c == null || !c.Ok)
             {
-                MessageBox.Show(this, "Thème indisponible", "Nakchatras");
+                MessageBox.Show(this, Textes.T("Thème indisponible"), Textes.T("Nakchatras"));
                 return;
             }
-            new DirectionsForm("Nakchatras — " + th.Nom,
+            new DirectionsForm(Textes.T("Nakchatras") + " — " + th.Nom,
                                Nakshatras.FichePoints(c)).Show(this);
         };
         miNak.Visible = Prefs.Zodiaque is 1 or 2;
@@ -576,7 +576,8 @@ public class ChartForm : Form
             {
                 e4.Handled = true;
                 e4.SuppressKeyPress = true;
-                MainForm.OuvrirPageEnLigne("index.php?page=mode-emploi");
+                MainForm.OuvrirPageEnLigne(Textes.Langue == "en"
+                    ? "index.php?page=mode-emploi-en" : "index.php?page=mode-emploi");
             }
             else if (e4.Control && e4.KeyCode == Keys.P)
             {
@@ -642,7 +643,7 @@ public class ChartForm : Form
             liste.Items.Add(th.Nom + "   " + th.Date + "   " + Db.FractionHeure(th.Heure));
         liste.Items.Add("Asc " + TxtDegre(c.Asc) + "   MC " + TxtDegre(c.Mc));
         if (c.Ayanamsa > 0.01)
-            liste.Items.Add("Zodiaque sidéral (ayanamsa " + c.Ayanamsa.ToString("0.00") + "°)");
+            liste.Items.Add(Textes.T("Zodiaque sidéral (ayanamsa ") + c.Ayanamsa.ToString("0.00") + "°)");
         liste.Items.Add("");
         for (int i = 0; i <= 9; i++)
         {
@@ -650,9 +651,9 @@ public class ChartForm : Form
             int s = Sa(sB);
             double d = Calcul.Norme360(c.Lon[i]) - sB * 30.0;
             int m = Calcul.MaisonDe(c, c.Lon[i]);
-            liste.Items.Add(string.Format("{0,-9} {1:00}°{2:00}' {3,-11} M{4:00} {5}",
-                Calcul.NomsPlanetes[i], (int)d, (int)((d - (int)d) * 60.0),
-                Calcul.NomsSignes[s], m, c.Retro[i] ? "R" : ""));
+            liste.Items.Add(string.Format("{0,-9} {1:00}°{2:00}' {3,-11} " + Textes.AbbrMaison + "{4:00} {5}",
+                Textes.T(Calcul.NomsPlanetes[i]), (int)d, (int)((d - (int)d) * 60.0),
+                Textes.T(Calcul.NomsSignes[s]), m, c.Retro[i] ? "R" : ""));
         }
         foreach (var ex in c.Extra)
         {
@@ -660,22 +661,22 @@ public class ChartForm : Form
             int s = Sa(sB);
             double d = Calcul.Norme360(ex.Lon) - sB * 30.0;
             int m = Calcul.MaisonDe(c, ex.Lon);
-            liste.Items.Add(string.Format("{0,-9} {1:00}°{2:00}' {3,-11} M{4:00} {5}",
-                ex.Nom, (int)d, (int)((d - (int)d) * 60.0),
-                Calcul.NomsSignes[s], m, ex.RetroAffiche ? "R" : ""));
+            liste.Items.Add(string.Format("{0,-9} {1:00}°{2:00}' {3,-11} " + Textes.AbbrMaison + "{4:00} {5}",
+                Textes.T(ex.Nom), (int)d, (int)((d - (int)d) * 60.0),
+                Textes.T(Calcul.NomsSignes[s]), m, ex.RetroAffiche ? "R" : ""));
         }
         liste.Items.Add("");
         foreach (string note in c.Notes)
             liste.Items.Add(note);
         if (c.Notes.Count > 0) liste.Items.Add("");
-        liste.Items.Add("Aspects :");
+        liste.Items.Add(Textes.T("Aspects :"));
         foreach (var a in Calcul.Aspects(c))
-            liste.Items.Add(string.Format("{0,-9} {1,-11} {2,-9} (orbe {3:0.0}°)",
-                Calcul.NomsPlanetes[a.I], nomsAsp[a.Type], Calcul.NomsPlanetes[a.J], Math.Abs(a.Orb)));
+            liste.Items.Add(string.Format(Textes.T("{0,-9} {1,-11} {2,-9} (orbe {3:0.0}°)"),
+                Textes.T(Calcul.NomsPlanetes[a.I]), Textes.T(nomsAsp[a.Type]), Textes.T(Calcul.NomsPlanetes[a.J]), Math.Abs(a.Orb)));
         foreach (var a in Calcul.AspectsAngles(c))
-            liste.Items.Add(string.Format("{0,-9} {1,-11} {2,-9} (orbe {3:0.0}°)",
-                a.Nom, nomsAsp[a.Type],
-                a.Angle == 0 ? "Ascendant" : "Milieu ciel", Math.Abs(a.Orb)));
+            liste.Items.Add(string.Format(Textes.T("{0,-9} {1,-11} {2,-9} (orbe {3:0.0}°)"),
+                Textes.T(a.Nom), Textes.T(nomsAsp[a.Type]),
+                a.Angle == 0 ? "Ascendant" : Textes.T("Milieu ciel"), Math.Abs(a.Orb)));
         liste.EndUpdate();
     }
 
@@ -684,7 +685,7 @@ public class ChartForm : Form
         int sB = Calcul.SigneDe(lon);           // signe brut (non inverse)
         int s = Sa(sB);
         double d = Calcul.Norme360(lon) - sB * 30.0;
-        return string.Format("{0:00}°{1:00}' {2}", (int)d, (int)((d - (int)d) * 60.0), Calcul.NomsSignes[s]);
+        return string.Format("{0:00}°{1:00}' {2}", (int)d, (int)((d - (int)d) * 60.0), Textes.T(Calcul.NomsSignes[s]));
     }
 
     static string Romain(int n)
@@ -765,7 +766,7 @@ public class ChartForm : Form
         double i = Math.Min(w, ht) / 2.0 - 8;
         if (i < 220)
         {
-            g.DrawString("Fenêtre trop petite", Font, Brushes.Gray, 10, 10);
+            g.DrawString(Textes.T("Fenêtre trop petite"), Font, Brushes.Gray, 10, 10);
             return;
         }
 
@@ -784,14 +785,14 @@ public class ChartForm : Form
         {
             secteurs.Add(allSigne);
             int mt = CorrMaitreTrad[allSigne], mm = CorrMaitreMod[allSigne];
-            lonAllumees.Add(c.Lon[mt]);
+            if (mt >= 0) lonAllumees.Add(c.Lon[mt]);
             if (mm != mt && mm >= 0) lonAllumees.Add(c.Lon[mm]);
             for (int p = 0; p <= 9; p++)
                 if (Calcul.SigneDe(c.Lon[p]) == allSigne) lonAllumees.Add(c.Lon[p]);
             foreach (var ex in c.Extra)
                 if (Calcul.SigneDe(ex.Lon) == allSigne) lonAllumees.Add(ex.Lon);
             // etendue : les signes gouvernes par les maitres du signe
-            Gouvernes(mt);
+            if (mt >= 0) Gouvernes(mt);
             if (mm != mt && mm >= 0) Gouvernes(mm);
         }
         else if (!enImpression && allPlanete >= 0)
@@ -801,8 +802,8 @@ public class ChartForm : Form
             int mt = CorrMaitreTrad[sSel], mm = CorrMaitreMod[sSel];
             Gouvernes(allPlanete);             // signes gouvernes
             lonAllumees.Add(c.Lon[allPlanete]);
-            // maitres du signe occupe (traditionnel ET moderne)
-            lonAllumees.Add(c.Lon[mt]);
+            // maitres du signe occupe (diurne ET nocturne)
+            if (mt >= 0) lonAllumees.Add(c.Lon[mt]);
             if (mm != mt && mm >= 0) lonAllumees.Add(c.Lon[mm]);
         }
         else if (!enImpression && allCorpsActif)
@@ -811,18 +812,18 @@ public class ChartForm : Form
             int mtX = CorrMaitreTrad[sX], mmX = CorrMaitreMod[sX];
             secteurs.Add(sX);
             lonAllumees.Add(allCorps.Lon);
-            // maitres du signe occupe (traditionnel ET moderne), comme
+            // maitres du signe occupe (diurne ET nocturne), comme
             // pour un clic sur un signe ou une planete
-            lonAllumees.Add(c.Lon[mtX]);
+            if (mtX >= 0) lonAllumees.Add(c.Lon[mtX]);
             if (mmX != mtX && mmX >= 0) lonAllumees.Add(c.Lon[mmX]);
         }
         else if (!enImpression && allMaison >= 1)
         {
             int sC = Calcul.SigneDe(c.Cusps[allMaison]);
             secteurs.Add(sC);
-            // maitres du signe de la cuspide (traditionnel ET moderne)
+            // maitres du signe de la cuspide (diurne ET nocturne)
             int mtC = CorrMaitreTrad[sC], mmC = CorrMaitreMod[sC];
-            lonAllumees.Add(c.Lon[mtC]);
+            if (mtC >= 0) lonAllumees.Add(c.Lon[mtC]);
             if (mmC != mtC && mmC >= 0) lonAllumees.Add(c.Lon[mmC]);
             for (int p = 0; p <= 9; p++)
                 if (Calcul.MaisonDe(c, c.Lon[p]) == allMaison) lonAllumees.Add(c.Lon[p]);
@@ -845,6 +846,7 @@ public class ChartForm : Form
         // moderne, sans doublon) : ajoutes aux secteurs allumes
         void Gouvernes(int pl)
         {
+            if (pl < 0) return;   // -1 = pas de maitre
             for (int s2 = 0; s2 < 12; s2++)
                 if ((CorrMaitreTrad[s2] == pl ||
                      (CorrMaitreMod[s2] == pl && CorrMaitreTrad[s2] != pl)) &&
@@ -1306,7 +1308,7 @@ public class ChartForm : Form
     // correspondances (TreeView) avec l'arbre construit a la demande
     ToolStripMenuItem ItemFenetre(string titre, Func<TreeNode[]> arbre)
     {
-        var it = new ToolStripMenuItem("Ouvrir l'arbre dans une fen\u00eatre...");
+        var it = new ToolStripMenuItem(Textes.T("Ouvrir l'arbre dans une fen\u00eatre..."));
         it.Font = new Font(it.Font, FontStyle.Bold);
         it.Click += (s, e) => new CorrespondancesForm(titre, arbre()).Show(this);
         return it;
@@ -1319,16 +1321,16 @@ public class ChartForm : Form
         int s = Sa(sB);
         double d = Calcul.Norme360(lon) - sB * 30.0;
         int m = Calcul.MaisonDe(c, lon);
-        string mai = m >= 1 ? " M" + m.ToString("00") : "";
+        string mai = m >= 1 ? " " + Textes.AbbrMaison + m.ToString("00") : "";
         return string.Format("{0:00}\u00b0{1:00}' {2}{3}{4}", (int)d,
-                             (int)((d - (int)d) * 60.0), Calcul.NomsSignes[s],
+                             (int)((d - (int)d) * 60.0), Textes.T(Calcul.NomsSignes[s]),
                              mai, retro ? " R" : "");
     }
 
     string MaisonTxt(double lon)
     {
         int m = Calcul.MaisonDe(c, lon);
-        return m >= 1 ? " \u2014 Maison " + Romain(m) : "";
+        return m >= 1 ? Textes.T(" \u2014 Maison ") + Romain(m) : "";
     }
 
     // ce qui se trouve sous la souris dans la roue : le signe de l'anneau
@@ -1379,36 +1381,37 @@ public class ChartForm : Form
     {
         int s = Sa(s0);         // signe affiche (inverse hemisphere sud tropical)
         var menu = new ContextMenuStrip();
-        menu.Items.Add(ItemFenetre("Correspondances \u2014 " + Calcul.NomsSignes[s] +
+        menu.Items.Add(ItemFenetre(Textes.T("Correspondances \u2014 ") + Textes.T(Calcul.NomsSignes[s]) +
                                    " \u2014 " + th.Nom, () => ArbreSigne(s)));
-        menu.Items.Add(InfoItem(Calcul.GlyphesSignes[s] + " " + Calcul.NomsSignes[s], true));
-        menu.Items.Add(InfoItem("\u00c9l\u00e9ment " + CorrElements[s % 4] + " \u2014 " +
-                                CorrModes[s % 3] + " \u2014 " + (s % 2 == 0 ? "Yang" : "Yin")));
+        menu.Items.Add(InfoItem(Calcul.GlyphesSignes[s] + " " + Textes.T(Calcul.NomsSignes[s]), true));
+        menu.Items.Add(InfoItem(Textes.T("\u00c9l\u00e9ment ") + Textes.T(CorrElements[s % 4]) + " \u2014 " +
+                                Textes.T(CorrModes[s % 3]) + " \u2014 " + (s % 2 == 0 ? "Yang" : "Yin")));
         int mt = CorrMaitreTrad[s], mm = CorrMaitreMod[s];
-        menu.Items.Add(InfoItem("Ma\u00eetre : " + Calcul.GlyphesPlanetes[mt] + " " +
-                                Calcul.NomsPlanetes[mt] + " \u2014 en " +
+        if (mt >= 0)
+            menu.Items.Add(InfoItem(Textes.T("Maître diurne : ") + Calcul.GlyphesPlanetes[mt] + " " +
+                                Textes.T(Calcul.NomsPlanetes[mt]) + Textes.T(" \u2014 en ") +
                                 PosTxt(c.Lon[mt], c.Retro[mt])));
         if (mm != mt && mm >= 0)
-            menu.Items.Add(InfoItem("Ma\u00eetre moderne : " + Calcul.GlyphesPlanetes[mm] + " " +
-                                    Calcul.NomsPlanetes[mm] + " \u2014 en " +
+            menu.Items.Add(InfoItem(Textes.T("Maître nocturne : ") + Calcul.GlyphesPlanetes[mm] + " " +
+                                    Textes.T(Calcul.NomsPlanetes[mm]) + Textes.T(" \u2014 en ") +
                                     PosTxt(c.Lon[mm], c.Retro[mm])));
         if (CorrExalte[s] >= 0)
         {
             int e = CorrExalte[s];
-            menu.Items.Add(InfoItem("Exaltation : " + Calcul.GlyphesPlanetes[e] + " " +
-                                    Calcul.NomsPlanetes[e] + " \u2014 en " +
+            menu.Items.Add(InfoItem(Textes.T("Exaltation : ") + Calcul.GlyphesPlanetes[e] + " " +
+                                    Textes.T(Calcul.NomsPlanetes[e]) + Textes.T(" \u2014 en ") +
                                     PosTxt(c.Lon[e], c.Retro[e])));
         }
         if (CorrChute[s] >= 0)
         {
             int e = CorrChute[s];
-            menu.Items.Add(InfoItem("Chute : " + Calcul.GlyphesPlanetes[e] + " " +
-                                    Calcul.NomsPlanetes[e] + " \u2014 en " +
+            menu.Items.Add(InfoItem(Textes.T("Chute : ") + Calcul.GlyphesPlanetes[e] + " " +
+                                    Textes.T(Calcul.NomsPlanetes[e]) + Textes.T(" \u2014 en ") +
                                     PosTxt(c.Lon[e], c.Retro[e])));
         }
         int op = (s + 6) % 12;
-        menu.Items.Add(InfoItem("Signe oppos\u00e9 : " + Calcul.GlyphesSignes[op] + " " +
-                                Calcul.NomsSignes[op]));
+        menu.Items.Add(InfoItem(Textes.T("Signe oppos\u00e9 : ") + Calcul.GlyphesSignes[op] + " " +
+                                Textes.T(Calcul.NomsSignes[op])));
         // corps du theme poses dans ce signe, tries par degre croissant
         var dans = new List<(double deg, string txt)>();
         for (int p = 0; p <= 9; p++)
@@ -1421,8 +1424,8 @@ public class ChartForm : Form
                           ex.Glyphe + " " + PosTxt(ex.Lon, ex.RetroAffiche)));
         dans.Sort((u, v) => u.deg.CompareTo(v.deg));
         menu.Items.Add(InfoItem(dans.Count > 0
-            ? "Dans ce signe : " + string.Join("   ", dans.ConvertAll(x => x.txt))
-            : "Aucun corps du th\u00e8me dans ce signe"));
+            ? Textes.T("Dans ce signe : ") + string.Join("   ", dans.ConvertAll(x => x.txt))
+            : Textes.T("Aucun corps du th\u00e8me dans ce signe")));
         menu.Show(roue, pt);
     }
 
@@ -1431,37 +1434,41 @@ public class ChartForm : Form
     void MontreMenuPlanete(int p, Point pt)
     {
         var menu = new ContextMenuStrip();
-        menu.Items.Add(ItemFenetre("Correspondances \u2014 " + Calcul.GlyphesPlanetes[p] +
-                                   " " + Calcul.NomsPlanetes[p] + " \u2014 " + th.Nom,
+        menu.Items.Add(ItemFenetre(Textes.T("Correspondances \u2014 ") + Calcul.GlyphesPlanetes[p] +
+                                   " " + Textes.T(Calcul.NomsPlanetes[p]) + " \u2014 " + th.Nom,
                                    () => ArbrePlanete(p)));
         int s = Sa(Calcul.SigneDe(c.Lon[p]));
-        menu.Items.Add(InfoItem(Calcul.GlyphesPlanetes[p] + " " + Calcul.NomsPlanetes[p] +
+        menu.Items.Add(InfoItem(Calcul.GlyphesPlanetes[p] + " " + Textes.T(Calcul.NomsPlanetes[p]) +
                                 (c.Retro[p] ? " R" : ""), true));
-        menu.Items.Add(InfoItem(Calcul.GlyphesSignes[s] + " en " + PosTxt(c.Lon[p], false) +
+        menu.Items.Add(InfoItem(Calcul.GlyphesSignes[s] + Textes.T(" en ") + PosTxt(c.Lon[p], false) +
                                 MaisonTxt(c.Lon[p])));
         int mt = CorrMaitreTrad[s], mm = CorrMaitreMod[s];
         if (p == mt || p == mm)
-            menu.Items.Add(InfoItem("Ma\u00eetre du " + Calcul.NomsSignes[s] +
-                                    " (en domicile)"));
+            menu.Items.Add(InfoItem(Textes.T("Ma\u00eetre du ") + Textes.T(Calcul.NomsSignes[s]) +
+                                    Textes.T(" (en domicile)")));
         else
-            menu.Items.Add(InfoItem("Disposant : " + Calcul.GlyphesPlanetes[mt] + " " +
-                                    Calcul.NomsPlanetes[mt] + " (ma\u00eetre du " +
-                                    Calcul.NomsSignes[s] + ") \u2014 en " +
-                                    PosTxt(c.Lon[mt], c.Retro[mt])));
+        {
+            int md = mt >= 0 ? mt : mm;   // disposant : diurne, sinon nocturne
+            string lblD = mt >= 0 ? Textes.T("Disposant diurne : ") : Textes.T("Disposant nocturne : ");
+            menu.Items.Add(InfoItem(lblD + Calcul.GlyphesPlanetes[md] + " " +
+                                    Textes.T(Calcul.NomsPlanetes[md]) + Textes.T(" (ma\u00eetre du ") +
+                                    Textes.T(Calcul.NomsSignes[s]) + Textes.T(") \u2014 en ") +
+                                    PosTxt(c.Lon[md], c.Retro[md])));
+        }
         string maitr = "";
         for (int s2 = 0; s2 < 12; s2++)
         {
             if (CorrMaitreTrad[s2] == p || (CorrMaitreMod[s2] == p && CorrMaitreTrad[s2] != p))
-                maitr += (maitr == "" ? "" : ", ") + Calcul.GlyphesSignes[s2] + " " + Calcul.NomsSignes[s2];
+                maitr += (maitr == "" ? "" : ", ") + Calcul.GlyphesSignes[s2] + " " + Textes.T(Calcul.NomsSignes[s2]);
         }
         if (maitr != "")
-            menu.Items.Add(InfoItem("Ma\u00eetre de : " + maitr));
+            menu.Items.Add(InfoItem(Textes.T("Ma\u00eetre de : ") + maitr));
         string exal = "";
         for (int s2 = 0; s2 < 12; s2++)
             if (CorrExalte[s2] == p)
-                exal = Calcul.GlyphesSignes[s2] + " " + Calcul.NomsSignes[s2];
+                exal = Calcul.GlyphesSignes[s2] + " " + Textes.T(Calcul.NomsSignes[s2]);
         if (exal != "")
-            menu.Items.Add(InfoItem("Exalt\u00e9 en : " + exal));
+            menu.Items.Add(InfoItem(Textes.T("Exalt\u00e9 en : ") + exal));
         AjouteAspects(menu, c.Lon[p], p);
         menu.Show(roue, pt);
     }
@@ -1471,17 +1478,19 @@ public class ChartForm : Form
     void MontreMenuCorps(Corps ex, Point pt)
     {
         var menu = new ContextMenuStrip();
-        menu.Items.Add(ItemFenetre("Correspondances \u2014 " + ex.Glyphe + " " + ex.Nom +
+        menu.Items.Add(ItemFenetre(Textes.T("Correspondances \u2014 ") + ex.Glyphe + " " + Textes.T(ex.Nom) +
                                    " \u2014 " + th.Nom, () => ArbreCorps(ex)));
         int s = Sa(Calcul.SigneDe(ex.Lon));
-        menu.Items.Add(InfoItem(ex.Glyphe + " " + ex.Nom + (ex.RetroAffiche ? " R" : ""), true));
-        menu.Items.Add(InfoItem(Calcul.GlyphesSignes[s] + " en " + PosTxt(ex.Lon, false) +
+        menu.Items.Add(InfoItem(ex.Glyphe + " " + Textes.T(ex.Nom) + (ex.RetroAffiche ? " R" : ""), true));
+        menu.Items.Add(InfoItem(Calcul.GlyphesSignes[s] + Textes.T(" en ") + PosTxt(ex.Lon, false) +
                                 MaisonTxt(ex.Lon)));
         int mt = CorrMaitreTrad[s];
-        menu.Items.Add(InfoItem("Disposant : " + Calcul.GlyphesPlanetes[mt] + " " +
-                                Calcul.NomsPlanetes[mt] + " (ma\u00eetre du " +
-                                Calcul.NomsSignes[s] + ") \u2014 en " +
-                                PosTxt(c.Lon[mt], c.Retro[mt])));
+        int md = mt >= 0 ? mt : CorrMaitreMod[s];   // diurne, sinon nocturne
+        string lblD = mt >= 0 ? Textes.T("Disposant diurne : ") : Textes.T("Disposant nocturne : ");
+        menu.Items.Add(InfoItem(lblD + Calcul.GlyphesPlanetes[md] + " " +
+                                Textes.T(Calcul.NomsPlanetes[md]) + Textes.T(" (ma\u00eetre du ") +
+                                Textes.T(Calcul.NomsSignes[s]) + Textes.T(") \u2014 en ") +
+                                PosTxt(c.Lon[md], c.Retro[md])));
         AjouteAspects(menu, ex.Lon, -1);
         menu.Show(roue, pt);
     }
@@ -1503,16 +1512,16 @@ public class ChartForm : Form
             {
                 if (Math.Abs(d - angle[k]) <= orb[k])
                 {
-                    res.Add(string.Format("{0} {1} {2} {3}  (orbe {4:0.0}\u00b0)",
-                        Calcul.TransSym[k], CorrNomsAspects[k],
-                        Calcul.GlyphesPlanetes[i], Calcul.NomsPlanetes[i], d - angle[k]));
+                    res.Add(string.Format(Textes.T("{0} {1} {2} {3}  (orbe {4:0.0}\u00b0)"),
+                        Calcul.TransSym[k], Textes.T(CorrNomsAspects[k]),
+                        Calcul.GlyphesPlanetes[i], Textes.T(Calcul.NomsPlanetes[i]), d - angle[k]));
                     break;      // le majeur a la priorite (teste en premier)
                 }
             }
         }
         if (Prefs.AspectsAngles)
         {
-            string[] nomsAngles = { "Ascendant", "Milieu du ciel" };
+            string[] nomsAngles = { "Ascendant", Textes.T("Milieu du ciel") };
             double[] angles = { c.Asc, c.Mc };
             for (int a = 0; a < 2; a++)
             {
@@ -1522,8 +1531,8 @@ public class ChartForm : Form
                 {
                     if (Math.Abs(d - angle[k]) <= orb[k])
                     {
-                        res.Add(string.Format("{0} {1} {2}  (orbe {3:0.0}\u00b0)",
-                            Calcul.TransSym[k], CorrNomsAspects[k], nomsAngles[a], d - angle[k]));
+                        res.Add(string.Format(Textes.T("{0} {1} {2}  (orbe {3:0.0}\u00b0)"),
+                            Calcul.TransSym[k], Textes.T(CorrNomsAspects[k]), nomsAngles[a], d - angle[k]));
                         break;
                     }
                 }
@@ -1536,7 +1545,7 @@ public class ChartForm : Form
     {
         var lignes = LignesAspects(lon, p);
         if (lignes.Count == 0)
-            menu.Items.Add(InfoItem("Aucun aspect"));
+            menu.Items.Add(InfoItem(Textes.T("Aucun aspect")));
         else
             foreach (string l in lignes)
                 menu.Items.Add(InfoItem(l));
@@ -1547,23 +1556,24 @@ public class ChartForm : Form
     void MontreMenuMaison(int h, Point pt)
     {
         var menu = new ContextMenuStrip();
-        menu.Items.Add(ItemFenetre("Correspondances \u2014 Maison " + Romain(h) +
+        menu.Items.Add(ItemFenetre(Textes.T("Correspondances \u2014 ") + Textes.T("Maison ") + Romain(h) +
                                    " \u2014 " + th.Nom, () => ArbreMaison(h)));
-        menu.Items.Add(InfoItem("Maison " + Romain(h), true));
+        menu.Items.Add(InfoItem(Textes.T("Maison ") + Romain(h), true));
         int s = Sa(Calcul.SigneDe(c.Cusps[h]));
-        menu.Items.Add(InfoItem("Cuspide en " + Calcul.GlyphesSignes[s] + " " +
+        menu.Items.Add(InfoItem(Textes.T("Cuspide en ") + Calcul.GlyphesSignes[s] + " " +
                                 PosTxt(c.Cusps[h], false)));
         int mt = CorrMaitreTrad[s], mm = CorrMaitreMod[s];
-        menu.Items.Add(InfoItem("Disposant : " + Calcul.GlyphesPlanetes[mt] + " " +
-                                Calcul.NomsPlanetes[mt] + " \u2014 en " +
+        if (mt >= 0)
+            menu.Items.Add(InfoItem(Textes.T("Disposant diurne : ") + Calcul.GlyphesPlanetes[mt] + " " +
+                                Textes.T(Calcul.NomsPlanetes[mt]) + Textes.T(" \u2014 en ") +
                                 PosTxt(c.Lon[mt], c.Retro[mt])));
         if (mm != mt && mm >= 0)
-            menu.Items.Add(InfoItem("Disposant moderne : " + Calcul.GlyphesPlanetes[mm] + " " +
-                                    Calcul.NomsPlanetes[mm] + " \u2014 en " +
+            menu.Items.Add(InfoItem(Textes.T("Disposant nocturne : ") + Calcul.GlyphesPlanetes[mm] + " " +
+                                    Textes.T(Calcul.NomsPlanetes[mm]) + Textes.T(" \u2014 en ") +
                                     PosTxt(c.Lon[mm], c.Retro[mm])));
         int hop = h <= 6 ? h + 6 : h - 6;
         int sop = Calcul.SigneDe(c.Cusps[hop]);
-        menu.Items.Add(InfoItem("Maison oppos\u00e9e : " + Romain(hop) + " \u2014 cuspide en " +
+        menu.Items.Add(InfoItem(Textes.T("Maison oppos\u00e9e : ") + Romain(hop) + Textes.T(" \u2014 cuspide en ") +
                                 Calcul.GlyphesSignes[sop] + " " + PosTxt(c.Cusps[hop], false)));
         var dans = new List<(double deg, string txt)>();
         for (int p = 0; p <= 9; p++)
@@ -1575,8 +1585,8 @@ public class ChartForm : Form
                 dans.Add((Calcul.Norme360(ex.Lon), ex.Glyphe + " " + PosTxt(ex.Lon, ex.RetroAffiche)));
         dans.Sort((u, v) => u.deg.CompareTo(v.deg));
         menu.Items.Add(InfoItem(dans.Count > 0
-            ? "Dans cette maison : " + string.Join("   ", dans.ConvertAll(x => x.txt))
-            : "Aucun corps dans cette maison"));
+            ? Textes.T("Dans cette maison : ") + string.Join("   ", dans.ConvertAll(x => x.txt))
+            : Textes.T("Aucun corps dans cette maison")));
         menu.Show(roue, pt);
     }
 
@@ -1594,20 +1604,22 @@ public class ChartForm : Form
     List<string> ChaineDisposants(int planete)
     {
         var res = new List<string>();
-        res.Add(Calcul.GlyphesPlanetes[planete] + " " + Calcul.NomsPlanetes[planete] +
-                " en " + PosTxt(c.Lon[planete], c.Retro[planete]));
+        res.Add(Calcul.GlyphesPlanetes[planete] + " " + Textes.T(Calcul.NomsPlanetes[planete]) +
+                Textes.T(" en ") + PosTxt(c.Lon[planete], c.Retro[planete]));
         var vu = new HashSet<int>();
         int cur = planete;
         while (true)
         {
             int s = Sa(Calcul.SigneDe(c.Lon[cur]));
             int mt = CorrMaitreTrad[s], mm = CorrMaitreMod[s];
+            int md = mt >= 0 ? mt : mm;   // chaine : diurne, sinon nocturne
             if (cur == mt || cur == mm)
-            { res.Add("en domicile dans le " + Calcul.NomsSignes[s]); break; }
-            if (!vu.Add(mt)) { res.Add("(boucle de dispositifs)"); break; }
-            res.Add(Calcul.GlyphesPlanetes[mt] + " " + Calcul.NomsPlanetes[mt] +
-                    " en " + PosTxt(c.Lon[mt], c.Retro[mt]));
-            cur = mt;
+            { res.Add(Textes.T("en domicile dans le ") + Textes.T(Calcul.NomsSignes[s])); break; }
+            if (md < 0) break;   // invariant : chaque signe a au moins un maitre
+            if (!vu.Add(md)) { res.Add(Textes.T("(boucle de dispositifs)")); break; }
+            res.Add(Calcul.GlyphesPlanetes[md] + " " + Textes.T(Calcul.NomsPlanetes[md]) +
+                    Textes.T(" en ") + PosTxt(c.Lon[md], c.Retro[md]));
+            cur = md;
         }
         return res;
     }
@@ -1623,24 +1635,26 @@ public class ChartForm : Form
         };
         int mt = CorrMaitreTrad[s], mm = CorrMaitreMod[s];
         if (p == mt || p == mm)
-            enfants.Add(Noeud("Ma\u00eetre du " + Calcul.NomsSignes[s] + " (en domicile)"));
+            enfants.Add(Noeud(Textes.T("Ma\u00eetre du ") + Textes.T(Calcul.NomsSignes[s]) + Textes.T(" (en domicile)")));
         else
         {
-            var nD = Noeud("Disposant : " + Calcul.GlyphesPlanetes[mt] + " " +
-                           Calcul.NomsPlanetes[mt] + " (ma\u00eetre du " +
-                           Calcul.NomsSignes[s] + ")");
+            int md = mt >= 0 ? mt : mm;   // diurne, sinon nocturne
+            string lblD = mt >= 0 ? Textes.T("Disposant diurne : ") : Textes.T("Disposant nocturne : ");
+            var nD = Noeud(lblD + Calcul.GlyphesPlanetes[md] + " " +
+                           Textes.T(Calcul.NomsPlanetes[md]) + Textes.T(" (ma\u00eetre du ") +
+                           Textes.T(Calcul.NomsSignes[s]) + ")");
             foreach (string li in ChaineDisposants(p)) nD.Nodes.Add(li);
             enfants.Add(nD);
         }
-        if (c.Retro[p]) enfants.Add(Noeud("R\u00e9trograde"));
+        if (c.Retro[p]) enfants.Add(Noeud(Textes.T("R\u00e9trograde")));
         enfants.Add(NoeudAspects(c.Lon[p], p));
-        return Noeud(Calcul.GlyphesPlanetes[p] + " " + Calcul.NomsPlanetes[p] +
+        return Noeud(Calcul.GlyphesPlanetes[p] + " " + Textes.T(Calcul.NomsPlanetes[p]) +
                      (c.Retro[p] ? " R" : ""), enfants.ToArray());
     }
 
     TreeNode NoeudAspects(double lon, int p)
     {
-        var n = new TreeNode("Aspects");
+        var n = new TreeNode(Textes.T("Aspects"));
         foreach (string l in LignesAspects(lon, p)) n.Nodes.Add(l);
         return n;
     }
@@ -1651,37 +1665,40 @@ public class ChartForm : Form
         int s = Sa(s0);         // signe affiche (inverse hemisphere sud tropical)
         var racines = new List<TreeNode>
         {
-            Noeud("\u00c9l\u00e9ment " + CorrElements[s % 4] + " \u2014 " + CorrModes[s % 3] +
+            Noeud(Textes.T("\u00c9l\u00e9ment ") + Textes.T(CorrElements[s % 4]) + " \u2014 " + Textes.T(CorrModes[s % 3]) +
                   " \u2014 " + (s % 2 == 0 ? "Yang" : "Yin"))
         };
         int mt = CorrMaitreTrad[s], mm = CorrMaitreMod[s];
-        var nMt = Noeud("Ma\u00eetre : " + Calcul.GlyphesPlanetes[mt] + " " + Calcul.NomsPlanetes[mt]);
-        foreach (string li in ChaineDisposants(mt)) nMt.Nodes.Add(li);
-        racines.Add(nMt);
+        if (mt >= 0)
+        {
+            var nMt = Noeud(Textes.T("Maître diurne : ") + Calcul.GlyphesPlanetes[mt] + " " + Textes.T(Calcul.NomsPlanetes[mt]));
+            foreach (string li in ChaineDisposants(mt)) nMt.Nodes.Add(li);
+            racines.Add(nMt);
+        }
         if (mm != mt && mm >= 0)
         {
-            var nMm = Noeud("Ma\u00eetre moderne : " + Calcul.GlyphesPlanetes[mm] + " " +
-                            Calcul.NomsPlanetes[mm]);
+            var nMm = Noeud(Textes.T("Maître nocturne : ") + Calcul.GlyphesPlanetes[mm] + " " +
+                            Textes.T(Calcul.NomsPlanetes[mm]));
             foreach (string li in ChaineDisposants(mm)) nMm.Nodes.Add(li);
             racines.Add(nMm);
         }
         if (CorrExalte[s] >= 0)
         {
             int e = CorrExalte[s];
-            racines.Add(Noeud("Exaltation : " + Calcul.GlyphesPlanetes[e] + " " +
-                              Calcul.NomsPlanetes[e],
-                              Noeud("en " + PosTxt(c.Lon[e], c.Retro[e]))));
+            racines.Add(Noeud(Textes.T("Exaltation : ") + Calcul.GlyphesPlanetes[e] + " " +
+                              Textes.T(Calcul.NomsPlanetes[e]),
+                              Noeud(Textes.T("en ") + PosTxt(c.Lon[e], c.Retro[e]))));
         }
         if (CorrChute[s] >= 0)
         {
             int e = CorrChute[s];
-            racines.Add(Noeud("Chute : " + Calcul.GlyphesPlanetes[e] + " " +
-                              Calcul.NomsPlanetes[e],
-                              Noeud("en " + PosTxt(c.Lon[e], c.Retro[e]))));
+            racines.Add(Noeud(Textes.T("Chute : ") + Calcul.GlyphesPlanetes[e] + " " +
+                              Textes.T(Calcul.NomsPlanetes[e]),
+                              Noeud(Textes.T("en ") + PosTxt(c.Lon[e], c.Retro[e]))));
         }
         int op = (s + 6) % 12;
-        racines.Add(Noeud("Signe oppos\u00e9 : " + Calcul.GlyphesSignes[op] + " " +
-                          Calcul.NomsSignes[op]));
+        racines.Add(Noeud(Textes.T("Signe oppos\u00e9 : ") + Calcul.GlyphesSignes[op] + " " +
+                          Textes.T(Calcul.NomsSignes[op])));
         // corps poses dans ce signe, tries par degre croissant
         var items = new List<(double deg, TreeNode n)>();
         for (int p = 0; p <= 9; p++)
@@ -1690,13 +1707,13 @@ public class ChartForm : Form
         foreach (var ex in c.Extra)
             if (Sa(Calcul.SigneDe(ex.Lon)) == s)
                 items.Add((Calcul.Norme360(ex.Lon) - Calcul.SigneDe(ex.Lon) * 30.0,
-                           Noeud(ex.Glyphe + " " + ex.Nom + (ex.RetroAffiche ? " R" : "") +
+                           Noeud(ex.Glyphe + " " + Textes.T(ex.Nom) + (ex.RetroAffiche ? " R" : "") +
                                  " \u2014 " + PosTxt(ex.Lon, false) + MaisonTxt(ex.Lon),
                                  NoeudAspects(ex.Lon, -1))));
         items.Sort((u, v) => u.deg.CompareTo(v.deg));
         if (items.Count > 0)
         {
-            var nDans = new TreeNode("Dans ce signe");
+            var nDans = new TreeNode(Textes.T("Dans ce signe"));
             foreach (var it in items) nDans.Nodes.Add(it.n);
             racines.Add(nDans);
         }
@@ -1712,25 +1729,27 @@ public class ChartForm : Form
                           MaisonTxt(c.Lon[p])));
         int mt = CorrMaitreTrad[s], mm = CorrMaitreMod[s];
         if (p == mt || p == mm)
-            racines.Add(Noeud("Ma\u00eetre du " + Calcul.NomsSignes[s] + " (en domicile)"));
+            racines.Add(Noeud(Textes.T("Ma\u00eetre du ") + Textes.T(Calcul.NomsSignes[s]) + Textes.T(" (en domicile)")));
         else
         {
-            var nD = Noeud("Disposant : " + Calcul.GlyphesPlanetes[mt] + " " +
-                           Calcul.NomsPlanetes[mt] + " (ma\u00eetre du " +
-                           Calcul.NomsSignes[s] + ")");
+            int md = mt >= 0 ? mt : mm;   // diurne, sinon nocturne
+            string lblD = mt >= 0 ? Textes.T("Disposant diurne : ") : Textes.T("Disposant nocturne : ");
+            var nD = Noeud(lblD + Calcul.GlyphesPlanetes[md] + " " +
+                           Textes.T(Calcul.NomsPlanetes[md]) + Textes.T(" (ma\u00eetre du ") +
+                           Textes.T(Calcul.NomsSignes[s]) + ")");
             foreach (string li in ChaineDisposants(p)) nD.Nodes.Add(li);
             racines.Add(nD);
         }
-        var nG = new TreeNode("Ma\u00eetre de");
+        var nG = new TreeNode(Textes.T("Ma\u00eetre de"));
         for (int s2 = 0; s2 < 12; s2++)
             if (CorrMaitreTrad[s2] == p || (CorrMaitreMod[s2] == p && CorrMaitreTrad[s2] != p))
-                nG.Nodes.Add(Calcul.GlyphesSignes[s2] + " " + Calcul.NomsSignes[s2]);
+                nG.Nodes.Add(Calcul.GlyphesSignes[s2] + " " + Textes.T(Calcul.NomsSignes[s2]));
         if (nG.Nodes.Count > 0) racines.Add(nG);
         for (int s2 = 0; s2 < 12; s2++)
             if (CorrExalte[s2] == p)
-                racines.Add(Noeud("Exalt\u00e9 en : " + Calcul.GlyphesSignes[s2] + " " +
-                                  Calcul.NomsSignes[s2]));
-        if (c.Retro[p]) racines.Add(Noeud("R\u00e9trograde"));
+                racines.Add(Noeud(Textes.T("Exalt\u00e9 en : ") + Calcul.GlyphesSignes[s2] + " " +
+                                  Textes.T(Calcul.NomsSignes[s2])));
+        if (c.Retro[p]) racines.Add(Noeud(Textes.T("R\u00e9trograde")));
         racines.Add(NoeudAspects(c.Lon[p], p));
         return racines.ToArray();
     }
@@ -1744,10 +1763,12 @@ public class ChartForm : Form
         racines.Add(Noeud(Calcul.GlyphesSignes[s] + " " + PosTxt(ex.Lon, false) +
                           MaisonTxt(ex.Lon)));
         int mt = CorrMaitreTrad[s];
-        var nD = Noeud("Disposant : " + Calcul.GlyphesPlanetes[mt] + " " +
-                       Calcul.NomsPlanetes[mt] + " (ma\u00eetre du " +
-                       Calcul.NomsSignes[s] + ")");
-        foreach (string li in ChaineDisposants(mt)) nD.Nodes.Add(li);
+        int md = mt >= 0 ? mt : CorrMaitreMod[s];   // diurne, sinon nocturne
+        string lblD = mt >= 0 ? Textes.T("Disposant diurne : ") : Textes.T("Disposant nocturne : ");
+        var nD = Noeud(lblD + Calcul.GlyphesPlanetes[md] + " " +
+                       Textes.T(Calcul.NomsPlanetes[md]) + Textes.T(" (ma\u00eetre du ") +
+                       Textes.T(Calcul.NomsSignes[s]) + ")");
+        foreach (string li in ChaineDisposants(md)) nD.Nodes.Add(li);
         racines.Add(nD);
         racines.Add(NoeudAspects(ex.Lon, -1));
         return racines.ToArray();
@@ -1758,13 +1779,13 @@ public class ChartForm : Form
     {
         var racines = new List<TreeNode>();
         int s = Sa(Calcul.SigneDe(c.Cusps[h]));
-        var nC = Noeud("Cuspide en " + Calcul.GlyphesSignes[s] + " " +
+        var nC = Noeud(Textes.T("Cuspide en ") + Calcul.GlyphesSignes[s] + " " +
                        PosTxt(c.Cusps[h], false));
         foreach (string li in ChaineDisposants(mt0(s))) nC.Nodes.Add(li);
         racines.Add(nC);
         int hop = h <= 6 ? h + 6 : h - 6;
         int sop = Calcul.SigneDe(c.Cusps[hop]);
-        var nO = Noeud("Maison oppos\u00e9e : " + Romain(hop) + " \u2014 cuspide en " +
+        var nO = Noeud(Textes.T("Maison oppos\u00e9e : ") + Romain(hop) + Textes.T(" \u2014 cuspide en ") +
                        Calcul.GlyphesSignes[sop] + " " + PosTxt(c.Cusps[hop], false));
         foreach (string li in ChaineDisposants(mt0(sop))) nO.Nodes.Add(li);
         racines.Add(nO);
@@ -1774,21 +1795,21 @@ public class ChartForm : Form
                 items.Add((c.Lon[p], NoeudPlanete(p)));
         foreach (var ex in c.Extra)
             if (Calcul.MaisonDe(c, ex.Lon) == h)
-                items.Add((ex.Lon, Noeud(ex.Glyphe + " " + ex.Nom + (ex.RetroAffiche ? " R" : "") +
+                items.Add((ex.Lon, Noeud(ex.Glyphe + " " + Textes.T(ex.Nom) + (ex.RetroAffiche ? " R" : "") +
                                          " \u2014 " + PosTxt(ex.Lon, false),
                                          NoeudAspects(ex.Lon, -1))));
         items.Sort((u, v) => Calcul.Norme360(u.lon).CompareTo(Calcul.Norme360(v.lon)));
         if (items.Count > 0)
         {
-            var nDans = new TreeNode("Dans cette maison");
+            var nDans = new TreeNode(Textes.T("Dans cette maison"));
             foreach (var it in items) nDans.Nodes.Add(it.n);
             racines.Add(nDans);
         }
         return racines.ToArray();
     }
 
-    // maitre traditionnel d'un signe (raccourci)
-    int mt0(int s) => CorrMaitreTrad[s];
+    // maitre d'un signe pour la chaine des disposants : diurne, sinon nocturne
+    int mt0(int s) => CorrMaitreTrad[s] >= 0 ? CorrMaitreTrad[s] : CorrMaitreMod[s];
 
     // ---- export PNG / PDF : page complete avec l'identite en entete
     //      (nom, date et heure de naissance, lieu) et, en pied de page,
@@ -1800,16 +1821,16 @@ public class ChartForm : Form
         string ville = !string.IsNullOrEmpty(th.Ville) ? th.Ville : (lieu != null ? lieu.Ville : "");
         if (carteExterne != null)
         {
-            string st = "R\u00e9volution \u00e9tablie le " + Calcul.DateHeureUT(c.Tjd);
+            string st = Textes.T("R\u00e9volution \u00e9tablie le ") + Calcul.DateHeureUT(c.Tjd);
             if (!string.IsNullOrEmpty(ville)) st += " \u2014 " + ville;
             return st;
         }
-        string stn = (th.Sexe == 1 ? "n\u00e9e" : "n\u00e9") + " le " + th.Date +
-                     " \u00e0 " + Db.FractionHeure(th.Heure);
+        string stn = string.Format(th.Sexe == 1 ? Textes.T("née le {0} à {1}") : Textes.T("né le {0} à {1}"),
+                                   th.Date, Db.FractionHeure(th.Heure));
         if (!string.IsNullOrEmpty(ville)) stn += " \u2014 " + ville;
         if (c != null && c.Sud)
-            stn += " \u2014 latitude sud" +
-                   (Prefs.InverseSud && c.Ayanamsa == 0 ? " (signes invers\u00e9s)" : "");
+            stn += Textes.T(" \u2014 latitude sud") +
+                   (Prefs.InverseSud && c.Ayanamsa == 0 ? Textes.T(" (signes invers\u00e9s)") : "");
         return stn;
     }
 
@@ -1820,8 +1841,8 @@ public class ChartForm : Form
         int sB = Calcul.SigneDe(lon);           // signe brut (non inverse)
         int s = Sa(sB);
         double d = lon - sB * 30.0;
-        return string.Format("M{0:00}  {1:00}\u00b0{2:00}' {3}",
-            i, (int)d, (int)((d - (int)d) * 60.0), Calcul.NomsSignes[s]);
+        return string.Format(Textes.AbbrMaison + "{0:00}  {1:00}\u00b0{2:00}' {3}",
+            i, (int)d, (int)((d - (int)d) * 60.0), Textes.T(Calcul.NomsSignes[s]));
     }
 
     // contenu et disposition du pied de page : col1 = planetes et corps
@@ -1836,7 +1857,7 @@ public class ChartForm : Form
             col2 = new List<string>();
             if (c != null && (c.Cusps[1] != 0 || c.Cusps[12] != 0))
             {
-                col2.Add("Secteurs");
+                col2.Add(Textes.T("Secteurs"));
                 for (int i = 1; i <= 12; i++) col2.Add(LigneCusp(i));
             }
             dy = fTxt.GetHeight(g) + 2;
@@ -1915,7 +1936,7 @@ public class ChartForm : Form
             if (p.IndexOf("PDF", StringComparison.OrdinalIgnoreCase) >= 0)
             { imprimante = p; break; }
         if (imprimante == null)
-            throw new Exception("Aucune imprimante PDF trouv\u00e9e sur cet ordinateur.");
+            throw new Exception(Textes.T("Aucune imprimante PDF trouv\u00e9e sur cet ordinateur."));
         using (var doc = new PrintDocument { DocumentName = "AstUniv - " + th.Nom })
         {
             doc.DefaultPageSettings.Margins = new Margins(40, 40, 40, 40);
@@ -1974,18 +1995,18 @@ public class ChartForm : Form
             string sous;
             if (carteExterne != null)
             {
-                sous = "R\u00e9volution \u00e9tablie le " + Calcul.DateHeureUT(c.Tjd);
+                sous = Textes.T("R\u00e9volution \u00e9tablie le ") + Calcul.DateHeureUT(c.Tjd);
                 if (!string.IsNullOrEmpty(ville)) sous += " \u2014 " + ville;
             }
             else
             {
-                sous = (th.Sexe == 1 ? "n\u00e9e" : "n\u00e9") + " le " + th.Date +
-                       " \u00e0 " + Db.FractionHeure(th.Heure);
+                sous = string.Format(th.Sexe == 1 ? Textes.T("née le {0} à {1}") : Textes.T("né le {0} à {1}"),
+                                          th.Date, Db.FractionHeure(th.Heure));
                 if (!string.IsNullOrEmpty(ville)) sous += " \u2014 " + ville;
             }
             if (c != null && c.Sud)
-                sous += " \u2014 latitude sud" +
-                        (Prefs.InverseSud && c.Ayanamsa == 0 ? " (signes invers\u00e9s)" : "");
+                sous += Textes.T(" \u2014 latitude sud") +
+                        (Prefs.InverseSud && c.Ayanamsa == 0 ? Textes.T(" (signes invers\u00e9s)") : "");
             g.DrawString(sous, fSous, Brushes.Black, m.Left, m.Top + 28);
         }
         int y = m.Top + 56;
@@ -2021,9 +2042,9 @@ public class ChartForm : Form
     {
         var res = new List<string>();
         for (int i = 0; i <= 9; i++)
-            res.Add(LignePosition(Calcul.NomsPlanetes[i], c.Lon[i], c.Retro[i]));
+            res.Add(LignePosition(Textes.T(Calcul.NomsPlanetes[i]), c.Lon[i], c.Retro[i]));
         foreach (var ex in c.Extra)
-            res.Add(LignePosition(ex.Nom, ex.Lon, ex.RetroAffiche));
+            res.Add(LignePosition(Textes.T(ex.Nom), ex.Lon, ex.RetroAffiche));
         return res;
     }
 
@@ -2033,8 +2054,8 @@ public class ChartForm : Form
         int s = Sa(sB);
         double d = Calcul.Norme360(lon) - sB * 30.0;
         int maison = Calcul.MaisonDe(c, lon);
-        return string.Format("{0,-9} {1:00}\u00b0{2:00}' {3,-11} M{4:00} {5}",
-            nom, (int)d, (int)((d - (int)d) * 60.0), Calcul.NomsSignes[s], maison, retro ? "R" : "");
+        return string.Format("{0,-9} {1:00}\u00b0{2:00}' {3,-11} " + Textes.AbbrMaison + "{4:00} {5}",
+            nom, (int)d, (int)((d - (int)d) * 60.0), Textes.T(Calcul.NomsSignes[s]), maison, retro ? "R" : "");
     }
 
 

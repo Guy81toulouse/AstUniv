@@ -7,7 +7,7 @@
 ; Prerequis : le dossier sortie\x64 doit exister (produit par construire.bat,
 ; qui lance aussi ce script).
 
-#define MaVersion "1.5.0"
+#define MaVersion "1.6.0"
 
 [Setup]
 ; Identifiant unique et immuable du programme (ne jamais changer) :

@@ -11,7 +11,7 @@ public class SymbolesForm : Form
 
     public SymbolesForm()
     {
-        Text = "Table des symboles";
+        Text = Textes.T("Table des symboles");
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         StartPosition = FormStartPosition.CenterParent;
         MinimumSize = new Size(520, 460);
@@ -26,63 +26,63 @@ public class SymbolesForm : Form
             HideSelection = false, Font = new Font("Segoe UI Symbol", 11f),
             Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right
         };
-        lv.Columns.Add("Symbole", 100);
-        lv.Columns.Add("Nom", 170);
-        lv.Columns.Add("Détail", 210);
+        lv.Columns.Add(Textes.T("Symbole"), 100);
+        lv.Columns.Add(Textes.T("Nom"), 170);
+        lv.Columns.Add(Textes.T("Détail"), 210);
 
-        var gPl = new ListViewGroup("Planètes");
-        var gPt = new ListViewGroup("Points et astéroïdes");
-        var gSg = new ListViewGroup("Signes du zodiaque");
-        var gAs = new ListViewGroup("Aspects");
+        var gPl = new ListViewGroup(Textes.T("Planètes"));
+        var gPt = new ListViewGroup(Textes.T("Points et astéroïdes"));
+        var gSg = new ListViewGroup(Textes.T("Signes du zodiaque"));
+        var gAs = new ListViewGroup(Textes.T("Aspects"));
         lv.Groups.AddRange(new[] { gPl, gPt, gSg, gAs });
 
         // planetes
         for (int i = 0; i < 10; i++)
-            Ajoute(gPl, Calcul.GlyphesPlanetes[i], Calcul.NomsPlanetes[i], "");
+            Ajoute(gPl, Calcul.GlyphesPlanetes[i], Textes.T(Calcul.NomsPlanetes[i]), "");
 
         // points et asteroides
-        Ajoute(gPt, "AC", "Ascendant", "point de l'est");
-        Ajoute(gPt, "MC", "Milieu du ciel", "point du sud");
-        Ajoute(gPt, "\u2297", "Part de Fortune", "Asc + Lune → Soleil");
-        Ajoute(gPt, "\u260a", "Nœud nord", "nœud lunaire");
-        Ajoute(gPt, "\u260b", "Nœud sud", "nœud lunaire");
-        Ajoute(gPt, "\u26b8", "Lilith", "Lune noire");
+        Ajoute(gPt, "AC", Textes.T("Ascendant"), Textes.T("point de l'est"));
+        Ajoute(gPt, "MC", Textes.T("Milieu du ciel"), Textes.T("point du sud"));
+        Ajoute(gPt, "\u2297", Textes.T("Part de Fortune"), Textes.T("Asc + Lune → Soleil"));
+        Ajoute(gPt, "\u260a", Textes.T("Nœud nord"), Textes.T("nœud lunaire"));
+        Ajoute(gPt, "\u260b", Textes.T("Nœud sud"), Textes.T("nœud lunaire"));
+        Ajoute(gPt, "\u26b8", Textes.T("Lilith"), Textes.T("Lune noire"));
         string[] nomsAst = { "Chiron", "Cérès", "Pallas", "Junon", "Vesta" };
         string[] glyAst = { "\u26b7", "\u26b3", "\u26b4", "\u26b5", "\u26b6" };
         for (int k = 0; k < 5; k++)
-            Ajoute(gPt, glyAst[k], nomsAst[k], "astéroïde (si activé)");
-        Ajoute(gPt, "\u2605", "Étoile fixe", "selon préférence");
+            Ajoute(gPt, glyAst[k], Textes.T(nomsAst[k]), Textes.T("astéroïde (si activé)"));
+        Ajoute(gPt, "\u2605", Textes.T("Étoile fixe"), Textes.T("selon préférence"));
 
         // signes : element (feu/terre/air/eau) et mode (cardinal/fixe/mutable)
         string[] elements = { "Feu", "Terre", "Air", "Eau" };
         string[] modes = { "cardinal", "fixe", "mutable" };
         for (int s = 0; s < 12; s++)
-            Ajoute(gSg, Calcul.GlyphesSignes[s], Calcul.NomsSignes[s],
-                   elements[s % 4] + ", " + modes[s % 3]);
+            Ajoute(gSg, Calcul.GlyphesSignes[s], Textes.T(Calcul.NomsSignes[s]),
+                   Textes.T(elements[s % 4]) + ", " + Textes.T(modes[s % 3]));
 
         // aspects
         string[] nomsAs = { "Conjonction", "Sextile", "Carré", "Trigone", "Opposition" };
         int[] angles = { 0, 60, 90, 120, 180 };
         for (int k = 0; k < 5; k++)
-            Ajoute(gAs, Calcul.GlyphesAspects[k], nomsAs[k], angles[k] + "°");
+            Ajoute(gAs, Calcul.GlyphesAspects[k], Textes.T(nomsAs[k]), angles[k] + "°");
 
         // aspects mineurs : memes glyphes que ceux des transits (Calcul.TransSym)
-        var gAm = new ListViewGroup("Aspects mineurs");
+        var gAm = new ListViewGroup(Textes.T("Aspects mineurs"));
         lv.Groups.Add(gAm);
         string[] nomsAm = { "Semi-sextile", "Semi-carré", "Quintile", "Sesquicarré", "Biquintile", "Quinconce" };
         string[] glyAm = { "\u26ba", "\u2220", "Q", "\u2220", "Q", "\u26bb" };
         int[] anglesAm = { 30, 45, 72, 135, 144, 150 };
         for (int k = 0; k < 6; k++)
-            Ajoute(gAm, glyAm[k], nomsAm[k], anglesAm[k] + "° — en pointillés, si activés");
+            Ajoute(gAm, glyAm[k], Textes.T(nomsAm[k]), anglesAm[k] + Textes.T("° — en pointillés, si activés"));
 
-        var bCopier = new Button { Text = "Copier", Left = 12, Width = 110, Height = 30, Top = 565,
+        var bCopier = new Button { Text = Textes.T("Copier"), Left = 12, Width = 110, Height = 30, Top = 565,
             Anchor = AnchorStyles.Bottom | AnchorStyles.Left };
         bCopier.Click += (s, e) =>
         {
             Clipboard.SetText(TexteTable());
-            MessageBox.Show(this, "Table copiée dans le presse-papiers.", "Copier");
+            MessageBox.Show(this, Textes.T("Table copiée dans le presse-papiers."), Textes.T("Copier"));
         };
-        var bFermer = new Button { Text = "Fermer", Left = 422, Width = 110, Height = 30, Top = 565,
+        var bFermer = new Button { Text = Textes.T("Fermer"), Left = 422, Width = 110, Height = 30, Top = 565,
             Anchor = AnchorStyles.Bottom | AnchorStyles.Right };
         bFermer.Click += (s, e) => Close();
 

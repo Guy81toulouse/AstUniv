@@ -19,8 +19,8 @@ public class MainForm : Form
         }
         catch (Exception ex)
         {
-            MessageBox.Show("Impossible d’ouvrir la page en ligne :\n\n" + ex.Message,
-                "AstUniv — aide en ligne", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(Textes.T("Impossible d’ouvrir la page en ligne :\n\n") + ex.Message,
+                Textes.T("AstUniv — aide en ligne"), MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 
@@ -43,6 +43,7 @@ public class MainForm : Form
     {
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         Prefs.Charge();
+        Textes.Langue = Prefs.Langue;
         Text = "AstUniv";
         ClientSize = new Size(880, 620);
         StartPosition = FormStartPosition.CenterScreen;
@@ -66,20 +67,20 @@ public class MainForm : Form
         // menu "Thèmes" : tout ce qui concerne la base est réuni ici
         // (table, sauvegarde, export, import) ; le bouton "Fermer" de
         // la table revient à la fenêtre initiale
-        var mnuThemes = new ToolStripMenuItem("Thèmes");
+        var mnuThemes = new ToolStripMenuItem(Textes.T("Thèmes"));
 
-        var mniTable = new ToolStripMenuItem("Table des thèmes...");
+        var mniTable = new ToolStripMenuItem(Textes.T("Table des thèmes..."));
         mniTable.ShortcutKeys = Keys.Control | Keys.N;   // N comme nouveau theme
         mniTable.Click += (s, e) => panThemes.Visible = true;
 
-        var mniSauv = new ToolStripMenuItem("Sauvegarder la base...");
+        var mniSauv = new ToolStripMenuItem(Textes.T("Sauvegarder la base..."));
         mniSauv.ShortcutKeys = Keys.Control | Keys.S;
         mniSauv.Click += MSauvegardeClick;
 
-        var mniExporter = new ToolStripMenuItem("Exporter les th\u00e8mes...");
+        var mniExporter = new ToolStripMenuItem(Textes.T("Exporter les th\u00e8mes..."));
         mniExporter.Click += (s, e) => new ExportThemesForm().ShowDialog(this);
 
-        var mniImporter = new ToolStripMenuItem("Importer des th\u00e8mes...");
+        var mniImporter = new ToolStripMenuItem(Textes.T("Importer des th\u00e8mes..."));
         mniImporter.ShortcutKeys = Keys.Control | Keys.O;   // O comme ouvrir
         mniImporter.Click += (s, e) =>
         {
@@ -91,7 +92,7 @@ public class MainForm : Form
 
         mnuThemes.DropDownItems.Add(mniTable);
         mnuThemes.DropDownItems.Add(new ToolStripSeparator());
-        var mniHeEte = new ToolStripMenuItem("Heures d'\u00e9t\u00e9...");
+        var mniHeEte = new ToolStripMenuItem(Textes.T("Heures d'\u00e9t\u00e9..."));
         mniHeEte.Click += (s, e) => new HeureEteForm().Show(this);
         mnuThemes.DropDownItems.Add(mniHeEte);
         mnuThemes.DropDownItems.Add(new ToolStripSeparator());
@@ -99,8 +100,8 @@ public class MainForm : Form
         mnuThemes.DropDownItems.Add(mniExporter);
         mnuThemes.DropDownItems.Add(mniImporter);
 
-        var mniMonde = new ToolStripMenuItem("Thème mondial");
-        var mniMondeTable = new ToolStripMenuItem("Table du thème mondial...");
+        var mniMonde = new ToolStripMenuItem(Textes.T("Thème mondial"));
+        var mniMondeTable = new ToolStripMenuItem(Textes.T("Table du thème mondial..."));
         mniMondeTable.Click += (s, e) =>
         {
             var dlg = new SolaireForm(DateTime.Now.Year, "", false);
@@ -109,11 +110,11 @@ public class MainForm : Form
         };
         mniMonde.DropDownItems.Add(mniMondeTable);
 
-        var mniConcentration = new ToolStripMenuItem("Concentration plan\u00e9taire...");
+        var mniConcentration = new ToolStripMenuItem(Textes.T("Concentration plan\u00e9taire..."));
         mniConcentration.Click += (s, e) => new ConcentrationForm().Show(this);
         mniMonde.DropDownItems.Add(mniConcentration);
 
-        var mniPrefs = new ToolStripMenuItem("Préférences...");
+        var mniPrefs = new ToolStripMenuItem(Textes.T("Préférences..."));
         mniPrefs.Click += (s, e) =>
         {
             int zAvant = Prefs.Zodiaque;
@@ -130,28 +131,29 @@ public class MainForm : Form
                 }
         };
 
-        var mniApropos = new ToolStripMenuItem("À propos");
+        var mniApropos = new ToolStripMenuItem(Textes.T("À propos"));
         mniApropos.Click += (s, e) => MessageBox.Show(this,
-            "AstUniv — version C# / Windows Forms\n" +
-            "Concepteur et développeur : Guy Ilczyn\n" +
-            "Adapté et complété sur la base du code écrit avec Borland C++Builder v5.0.\n" +
-            "Notice et licences : Aide hors ligne > 20. Crédits et licences\n" +
-            "Code AstUniv : AGPLv3 ; composants tiers : licences propres\n" +
-            "Distribution subordonnée à la validation des licences\n" +
-            "SwissEphemeris — base AstUnivDB.db",
-            "À propos", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            Textes.T("AstUniv — version C# / Windows Forms\n") +
+            Textes.T("Concepteur et développeur : Guy Ilczyn\n") +
+            Textes.T("Adapté et complété sur la base du code écrit avec Borland C++Builder v5.0.\n") +
+            Textes.T("Notice et licences : Aide hors ligne > 20. Crédits et licences\n") +
+            Textes.T("Code AstUniv : AGPLv3 ; composants tiers : licences propres\n") +
+            Textes.T("Distribution subordonnée à la validation des licences\n") +
+            Textes.T("SwissEphemeris — base AstUnivDB.db"),
+            Textes.T("À propos"), MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-        var mniAideEnLigne = new ToolStripMenuItem("Aide en ligne...");
+        var mniAideEnLigne = new ToolStripMenuItem(Textes.T("Aide en ligne..."));
         mniAideEnLigne.ShortcutKeys = Keys.F1;
-        mniAideEnLigne.Click += (s, e) => OuvrirPageEnLigne("index.php?page=mode-emploi");
+        mniAideEnLigne.Click += (s, e) => OuvrirPageEnLigne(Textes.Langue == "en"
+            ? "index.php?page=mode-emploi-en" : "index.php?page=mode-emploi");
 
-        var mniAideHorsLigne = new ToolStripMenuItem("Aide hors ligne...");
+        var mniAideHorsLigne = new ToolStripMenuItem(Textes.T("Aide hors ligne..."));
         mniAideHorsLigne.Click += (s, e) => new AideForm().Show(this);
 
-        var mniManuelEnLigne = new ToolStripMenuItem("Manuel d'astrologie en ligne...");
+        var mniManuelEnLigne = new ToolStripMenuItem(Textes.T("Manuel d'astrologie en ligne..."));
         mniManuelEnLigne.Click += (s, e) => OuvrirPageEnLigne("index.php?page=manuel");
 
-        var mniArticlesEnLigne = new ToolStripMenuItem("Articles du blog...");
+        var mniArticlesEnLigne = new ToolStripMenuItem(Textes.T("Articles du blog..."));
         mniArticlesEnLigne.Click += (s, e) => OuvrirPageEnLigne("index.php?page=blog");
 
         menu.Items.Add(mnuThemes);
@@ -181,13 +183,13 @@ public class MainForm : Form
         lbThemes.SelectedIndexChanged += (s, e) =>
         { if (!chargement) ChargeThemeSelectionne(); };
 
-        var lNom = new Label { Text = "Nom", Left = 270, Top = 22, AutoSize = true };
+        var lNom = new Label { Text = Textes.T("Nom"), Left = 270, Top = 22, AutoSize = true };
         edNom = new TextBox { Left = 440, Top = 19, Width = 220 };
 
-        rbHomme = new RadioButton { Text = "Homme", Left = 440, Top = 52, AutoSize = true, Checked = true };
-        rbFemme = new RadioButton { Text = "Femme", Left = 520, Top = 52, AutoSize = true };
+        rbHomme = new RadioButton { Text = Textes.T("Homme"), Left = 440, Top = 52, AutoSize = true, Checked = true };
+        rbFemme = new RadioButton { Text = Textes.T("Femme"), Left = 520, Top = 52, AutoSize = true };
 
-        var lDate = new Label { Text = "Date de naissance", Left = 270, Top = 85, AutoSize = true };
+        var lDate = new Label { Text = Textes.T("Date de naissance"), Left = 270, Top = 85, AutoSize = true };
         // saisie libre : le DateTimePicker natif refuse toute date avant
         // 1753 (retour a la date du jour) ; la saisie texte accepte les
         // annees anciennes des l'an 1 (themes historiques, ex. 1583).
@@ -196,24 +198,24 @@ public class MainForm : Form
         edDate = new MaskedTextBox { Left = 440, Top = 82, Width = 220,
                                      Mask = "00/00/0000", TextMaskFormat = MaskFormat.IncludeLiterals,
                                      Text = DateTime.Today.ToString("dd/MM/yyyy") };
-        var lDateFormat = new Label { Text = "(JJ/MM/AAAA)", Left = 668, Top = 86,
+        var lDateFormat = new Label { Text = Textes.T("(JJ/MM/AAAA)"), Left = 668, Top = 86,
                                       AutoSize = true, ForeColor = Color.DimGray };
 
-        var lHeure = new Label { Text = "Heure légale", Left = 270, Top = 118, AutoSize = true };
+        var lHeure = new Label { Text = Textes.T("Heure légale"), Left = 270, Top = 118, AutoSize = true };
         dtpHeure = new DateTimePicker
         {
             Left = 440, Top = 115, Width = 220,
             Format = DateTimePickerFormat.Time, ShowUpDown = true
         };
 
-        var lMer = new Label { Text = "Méridien (heures, est +)", Left = 270, Top = 151, AutoSize = true };
+        var lMer = new Label { Text = Textes.T("Méridien (heures, est +)"), Left = 270, Top = 151, AutoSize = true };
         edMeridien = new TextBox { Left = 440, Top = 148, Width = 220, Text = "0" };
 
-        cbEte = new CheckBox { Text = "Heure d'été", Left = 440, Top = 178, AutoSize = true };
+        cbEte = new CheckBox { Text = Textes.T("Heure d'été"), Left = 440, Top = 178, AutoSize = true };
 
-        var lLieu = new Label { Text = "Lieu", Left = 270, Top = 214, AutoSize = true };
+        var lLieu = new Label { Text = Textes.T("Lieu"), Left = 270, Top = 214, AutoSize = true };
         edLieu = new TextBox { Left = 440, Top = 211, Width = 220 };
-        var bRechTheme = new Button { Text = "Rechercher le lieu en ligne...", Left = 440, Top = 240, Width = 220, Height = 28 };
+        var bRechTheme = new Button { Text = Textes.T("Rechercher le lieu en ligne..."), Left = 440, Top = 240, Width = 220, Height = 28 };
         bRechTheme.Click += BRechercheThemeLieuClick;
 
         // theme autonome : coordonnees enregistrees avec le theme
@@ -221,7 +223,7 @@ public class MainForm : Form
         edLatG = new TextBox { Left = 440, Top = 268, Width = 105 };
         edLongG = new TextBox { Left = 555, Top = 268, Width = 105 };
 
-        bAfficher = new Button { Text = "Afficher le thème", Left = 440, Top = 560, Width = 220, Height = 30,
+        bAfficher = new Button { Text = Textes.T("Afficher le thème"), Left = 440, Top = 560, Width = 220, Height = 30,
             Anchor = AnchorStyles.Bottom | AnchorStyles.Left };  // tout en bas de la fenetre
         bAfficher.Click += BAfficherClick;
 
@@ -232,13 +234,13 @@ public class MainForm : Form
         edLongG.TextChanged += (s, e) => MetAJourBoutonAfficher();
         MetAJourBoutonAfficher();
 
-        var bNouveau = new Button { Text = "Nouveau", Left = 270, Top = 300, Width = 100, Height = 30 };
+        var bNouveau = new Button { Text = Textes.T("Nouveau"), Left = 270, Top = 300, Width = 100, Height = 30 };
         bNouveau.Click += BNouveauClick;
-        var bEnregistrer = new Button { Text = "Enregistrer", Left = 380, Top = 300, Width = 100, Height = 30 };
+        var bEnregistrer = new Button { Text = Textes.T("Enregistrer"), Left = 380, Top = 300, Width = 100, Height = 30 };
         bEnregistrer.Click += BEnregistrerClick;
-        var bSupprimer = new Button { Text = "Supprimer", Left = 490, Top = 300, Width = 100, Height = 30 };
+        var bSupprimer = new Button { Text = Textes.T("Supprimer"), Left = 490, Top = 300, Width = 100, Height = 30 };
         bSupprimer.Click += BSupprimerClick;
-        var bFermer = new Button { Text = "Fermer", Left = 770, Top = 560, Width = 90, Height = 30,
+        var bFermer = new Button { Text = Textes.T("Fermer"), Left = 770, Top = 560, Width = 90, Height = 30,
             Anchor = AnchorStyles.Bottom | AnchorStyles.Right };
         bFermer.Click += (s, e) => panThemes.Visible = false;
 
@@ -280,7 +282,7 @@ public class MainForm : Form
         string nom = lbThemes.SelectedItem.ToString();
         if (!Db.ChercheTheme(nom, out Theme th))
         {
-            if (Db.Erreur != "") MessageBox.Show(this, "Erreur : " + Db.Erreur, "Lecture du thème");
+            if (Db.Erreur != "") MessageBox.Show(this, Textes.T("Erreur : ") + Db.Erreur, Textes.T("Lecture du thème"));
             return;
         }
         chargement = true;
@@ -353,9 +355,9 @@ public class MainForm : Form
         if (!DateDeTexte(edDate.Text, out DateTime dtNaiss))
         {
             MessageBox.Show(this,
-                "Date invalide : saisissez la date au format JJ/MM/AAAA " +
-                "(les annees anciennes sont acceptees, des l'an 1).",
-                "Date de naissance");
+                Textes.T("Date invalide : saisissez la date au format JJ/MM/AAAA ") +
+                Textes.T("(les annees anciennes sont acceptees, des l'an 1)."),
+                Textes.T("Date de naissance"));
             edDate.Focus();
             return null;
         }
@@ -380,7 +382,7 @@ public class MainForm : Form
         if (th == null) return;
         if (th.Nom == "")
         {
-            MessageBox.Show(this, "Le nom est obligatoire.", "Enregistrement");
+            MessageBox.Show(this, Textes.T("Le nom est obligatoire."), Textes.T("Enregistrement"));
             return;
         }
         // protection du méridien : ne pas écraser un méridien historique
@@ -398,33 +400,67 @@ public class MainForm : Form
 
         if (th.Nom != nomCharge && Db.ChercheTheme(th.Nom, out _))
         {
-            MessageBox.Show(this, "Un thème \"" + th.Nom + "\" existe déjà : choisissez un autre nom.",
-                            "Enregistrement");
+            AuPremierPlan();
+            MessageBox.Show(this, Textes.T("Un thème \"") + th.Nom + Textes.T("\" existe déjà : choisissez un autre nom."),
+                            Textes.T("Enregistrement"));
             return;
         }
+        bool renommage = nomCharge != "" && th.Nom != nomCharge;
         string msg = (th.Nom == nomCharge)
-            ? "Enregistrer les modifications du thème \"" + th.Nom + "\" ?"
-            : "Enregistrer le nouveau thème \"" + th.Nom + "\" ?";
-        if (MessageBox.Show(this, msg, "Enregistrement", MessageBoxButtons.YesNo,
+            ? Textes.T("Enregistrer les modifications du thème \"") + th.Nom + Textes.T("\" ?")
+            : renommage
+                ? Textes.T("Renommer le thème \"") + nomCharge + Textes.T("\" en \"") + th.Nom + Textes.T("\" ?")
+                : Textes.T("Enregistrer le nouveau thème \"") + th.Nom + Textes.T("\" ?");
+        AuPremierPlan();
+        if (MessageBox.Show(this, msg, Textes.T("Enregistrement"), MessageBoxButtons.YesNo,
                             MessageBoxIcon.Question) != DialogResult.Yes) return;
         if (!Db.EnregistreTheme(th))
         {
-            MessageBox.Show(this, "Erreur : " + Db.Erreur, "Enregistrement");
+            MessageBox.Show(this, Textes.T("Erreur : ") + Db.Erreur, Textes.T("Enregistrement"));
             return;
         }
+        if (renommage)
+        {
+            // vrai renommage : l'ancienne ligne est supprimée et les fenêtres
+            // de l'ancien nom sont fermées (leurs fenêtres de travail suivent)
+            Db.SupprimeTheme(nomCharge);
+            FermerRoueTheme(nomCharge);
+        }
+        nomCharge = th.Nom;
         string selectionne = th.Nom;
         RafraichitThemes();
         int idx = lbThemes.Items.IndexOf(selectionne);
         if (idx >= 0) lbThemes.SelectedIndex = idx;
     }
 
+    // ferme la roue natale d'un thème : ses fenêtres de travail (tibétain,
+    // védique, transits...) lui sont possédées et se ferment avec elle
+    void FermerRoueTheme(string nom)
+    {
+        foreach (var o in Application.OpenForms.Cast<Form>().ToArray())
+            if (o is ChartForm cf && cf.EstNatal && cf.NomTheme == nom && !cf.IsDisposed)
+                cf.Close();
+    }
+
+    // passe la fenetre principale au premier plan : une roue ouverte
+    // independante peut sinon masquer les boites de dialogue possedees par elle
+    void AuPremierPlan()
+    {
+        BringToFront();
+        Activate();
+    }
+
     void BSupprimerClick(object sender, EventArgs e)
     {
         if (lbThemes.SelectedIndex < 0) return;
         string nom = lbThemes.SelectedItem.ToString();
-        if (MessageBox.Show(this, "Supprimer le thème \"" + nom + "\" ?", "Confirmation",
+        AuPremierPlan();
+        if (MessageBox.Show(this, Textes.T("Supprimer le thème \"") + nom + Textes.T("\" ?"), Textes.T("Confirmation"),
                             MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
-        Db.SupprimeTheme(nom);
+        if (Db.SupprimeTheme(nom))
+            FermerRoueTheme(nom);
+        else
+            MessageBox.Show(this, Textes.T("Erreur : ") + Db.Erreur, Textes.T("Confirmation"));
         RafraichitThemes();
     }
 
@@ -434,15 +470,15 @@ public class MainForm : Form
         if (th == null) return;
         if (th.Nom == "")
         {
-            MessageBox.Show(this, "Sélectionnez ou saisissez d'abord un thème.", "Affichage");
+            MessageBox.Show(this, Textes.T("Sélectionnez ou saisissez d'abord un thème."), Textes.T("Affichage"));
             return;
         }
         var lieu = Db.LieuDuTheme(th);
         if (lieu == null)
         {
-            MessageBox.Show(this, "Aucune coordonn\u00e9e enregistr\u00e9e avec le th\u00e8me.\n" +
-                                  "Utilisez le bouton \u00ab Rechercher le lieu en ligne... \u00bb puis enregistrez.",
-                            "Affichage");
+            MessageBox.Show(this, Textes.T("Aucune coordonn\u00e9e enregistr\u00e9e avec le th\u00e8me.\n") +
+                                  Textes.T("Utilisez le bouton \u00ab Rechercher le lieu en ligne... \u00bb puis enregistrez."),
+                            Textes.T("Affichage"));
             return;
         }
 
@@ -468,7 +504,7 @@ public class MainForm : Form
         var f = new ChartForm(th, lieu);
         if (!f.c.Ok)
         {
-            MessageBox.Show(this, f.c.Erreur, "Calcul du thème");
+            MessageBox.Show(this, f.c.Erreur, Textes.T("Calcul du thème"));
             f.Dispose();
             return;
         }
@@ -497,8 +533,8 @@ public class MainForm : Form
             if (!DateDeTexte(edDate.Text, out DateTime dateNaiss))
             {
                 MessageBox.Show(this,
-                    "Date invalide : saisissez la date au format JJ/MM/AAAA.",
-                    "Date de naissance");
+                    Textes.T("Date invalide : saisissez la date au format JJ/MM/AAAA."),
+                    Textes.T("Date de naissance"));
                 return;
             }
             if (fuseau != "" &&
@@ -511,9 +547,9 @@ public class MainForm : Form
             else
             {
                 MessageBox.Show(this,
-                    "Impossible de d\u00e9terminer le fuseau horaire de ce lieu : le m\u00e9ridien " +
-                    "et l'heure d'\u00e9t\u00e9 n'ont pas \u00e9t\u00e9 modifi\u00e9s (saisissez-les manuellement).",
-                    "Heure locale");
+                    Textes.T("Impossible de d\u00e9terminer le fuseau horaire de ce lieu : le m\u00e9ridien ") +
+                    Textes.T("et l'heure d'\u00e9t\u00e9 n'ont pas \u00e9t\u00e9 modifi\u00e9s (saisissez-les manuellement)."),
+                    Textes.T("Heure locale"));
             }
         }
     }
@@ -528,17 +564,17 @@ public class MainForm : Form
         string copie = DataPaths.CopieBasePresDe(Db.Chemin);
         if (!Db.Sauvegarde(copie))
         {
-            MessageBox.Show(this, "Erreur : " + Db.Erreur, "Sauvegarde");
+            MessageBox.Show(this, Textes.T("Erreur : ") + Db.Erreur, Textes.T("Sauvegarde"));
             return;
         }
-        MessageBox.Show(this, "Base sauvegardée dans :\n" + copie, "Sauvegarde",
+        MessageBox.Show(this, Textes.T("Base sauvegardée dans :\n") + copie, Textes.T("Sauvegarde"),
                         MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
     void ConstruireStatut()
     {
-        lblStatut = new ToolStripStatusLabel("Prêt.") { Spring = true };
-        var lienSite = new ToolStripStatusLabel("Site en ligne : astuniv.org")
+        lblStatut = new ToolStripStatusLabel(Textes.T("Prêt.")) { Spring = true };
+        var lienSite = new ToolStripStatusLabel(Textes.T("Site en ligne : astuniv.org"))
         {
             IsLink = true
         };
@@ -571,8 +607,8 @@ public class MainForm : Form
         catch (Exception ex)
         {
             MessageBox.Show(this,
-                "Initialisation des éphémérides impossible :\n\n" + ex.Message +
-                "\n\nL'application va se fermer.",
+                Textes.T("Initialisation des éphémérides impossible :\n\n") + ex.Message +
+                Textes.T("\n\nL'application va se fermer."),
                 "Swiss Ephemeris", MessageBoxButtons.OK, MessageBoxIcon.Error);
             Close();
             return;
@@ -581,9 +617,9 @@ public class MainForm : Form
         try { Directory.CreateDirectory(DataPaths.Dossier); }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "Impossible de créer le dossier de données :\n" +
+            MessageBox.Show(this, Textes.T("Impossible de créer le dossier de données :\n") +
                 DataPaths.Dossier + "\n\n" + ex.Message,
-                "Base de données", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Textes.T("Base de données"), MessageBoxButtons.OK, MessageBoxIcon.Error);
             Close();
             return;
         }
@@ -592,19 +628,19 @@ public class MainForm : Form
         if (!File.Exists(DataPaths.Base))
         {
             var rep = MessageBox.Show(this,
-                "Aucune base AstUnivDB.db n'a été trouvée\n" +
+                Textes.T("Aucune base AstUnivDB.db n'a été trouvée\n") +
                 "(" + DataPaths.Dossier + ").\n\n" +
-                "Oui – créer une nouvelle base vide dans ce dossier\n" +
-                "Non – quitter",
-                "Base de données", MessageBoxButtons.YesNo,
+                Textes.T("Oui – créer une nouvelle base vide dans ce dossier\n") +
+                Textes.T("Non – quitter"),
+                Textes.T("Base de données"), MessageBoxButtons.YesNo,
                 MessageBoxIcon.Question, MessageBoxDefaultButton.Button1);
             if (rep != DialogResult.Yes) { Close(); return; }
             if (File.Exists(DataPaths.Base))
             {
                 MessageBox.Show(this,
-                    "Une base est apparue pendant la demande. Elle est conservée sans être écrasée.\n" +
-                    "L'application va se fermer.",
-                    "Base de données", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    Textes.T("Une base est apparue pendant la demande. Elle est conservée sans être écrasée.\n") +
+                    Textes.T("L'application va se fermer."),
+                    Textes.T("Base de données"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 Close();
                 return;
             }
@@ -612,17 +648,17 @@ public class MainForm : Form
         }
         if (!Db.Ouvre(DataPaths.Base, nouvelle))
         {
-            MessageBox.Show(this, "Erreur d'ouverture de la base :\n" + Db.Erreur, "AstUniv");
+            MessageBox.Show(this, Textes.T("Erreur d'ouverture de la base :\n") + Db.Erreur, "AstUniv");
             Close();
             return;
         }
-        lblStatut.Text = "Base : " + Db.Chemin;
+        lblStatut.Text = Textes.T("Base : ") + Db.Chemin;
         RafraichitThemes();
 
         // Sauvegarde de sécurité au démarrage, jamais une restauration.
         string sauve = DataPaths.CopieBasePresDe(DataPaths.Base);
         if (Db.Sauvegarde(sauve))
-            lblStatut.Text += "   (sauvegarde du jour effectuée)";
+            lblStatut.Text += Textes.T("   (sauvegarde du jour effectuée)");
     }
 
     protected override void OnFormClosed(FormClosedEventArgs e)

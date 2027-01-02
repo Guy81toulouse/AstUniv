@@ -56,12 +56,12 @@ public class MondialView : Panel
         // elle est activee, puis Jupiter, Saturne, Uranus, Neptune et
         // Pluton.
         var defs = new List<(int idx, string nom, string glyphe)>();
-        defs.Add((4, Calcul.NomsPlanetes[4], Calcul.GlyphesPlanetes[4]));
+        defs.Add((4, Textes.T(Calcul.NomsPlanetes[4]), Calcul.GlyphesPlanetes[4]));
         if (Prefs.Lilith > 0)
             defs.Add((Prefs.Lilith == 1 ? SwissEph.SE_MEAN_APOG : SwissEph.SE_OSCU_APOG,
-                      Prefs.Lilith == 1 ? "Lilith moyenne" : "Lilith vraie", "\u26b8"));
+                      Textes.T(Prefs.Lilith == 1 ? "Lilith moyenne" : "Lilith vraie"), "\u26b8"));
         for (int i = 5; i <= 9; i++)
-            defs.Add((i, Calcul.NomsPlanetes[i], Calcul.GlyphesPlanetes[i]));
+            defs.Add((i, Textes.T(Calcul.NomsPlanetes[i]), Calcul.GlyphesPlanetes[i]));
 
         double t0 = SwissEph.Julday(annee, 1, 1, 0.0);
         double t1 = SwissEph.Julday(annee + 1, 1, 1, 0.0);
@@ -252,10 +252,10 @@ public class MondialView : Panel
                     var dt = new DateTime(annee, 1, 1).AddDays(kx);
                     string ligne = toutesPaires
                         ? string.Format("{0:dd/MM/yyyy}  {1} {2} {3}   {4} \u2013 {5}",
-                            dt, P.Nom, nomsA[t], Q.Nom,
+                            dt, P.Nom, Textes.T(nomsA[t]), Q.Nom,
                             TxtDeg(P.Lons[kx]), TxtDeg(Q.Lons[kx]))
-                        : string.Format("{0:dd/MM/yyyy}  {1} avec {2}   {3} \u2013 {4}",
-                            dt, nomsA[t].PadRight(11), Q.Nom,
+                        : string.Format(Textes.T("{0:dd/MM/yyyy}  {1} avec {2}   {3} \u2013 {4}"),
+                            dt, Textes.T(nomsA[t]).PadRight(11), Q.Nom,
                             TxtDeg(P.Lons[kx]), TxtDeg(Q.Lons[kx]));
                     trouve.Add((kx, ligne));
                     break;
@@ -296,8 +296,8 @@ public class MondialView : Panel
             for (int j = i + 1; j < pistes.Count; j++)
                 ScanPaire(i, j, angles, nomsA, deja, trouve, true);
         trouve.Sort((x, y) => x.jour.CompareTo(y.jour));
-        string[] mois = { "JANVIER", "F\u00c9VRIER", "MARS", "AVRIL", "MAI", "JUIN",
-                          "JUILLET", "AO\u00dbT", "SEPTEMBRE", "OCTOBRE", "NOVEMBRE", "D\u00c9CEMBRE" };
+        string[] mois = { Textes.T("JANVIER"), Textes.T("F\u00c9VRIER"), Textes.T("MARS"), Textes.T("AVRIL"), Textes.T("MAI"), Textes.T("JUIN"),
+                          Textes.T("JUILLET"), Textes.T("AO\u00dbT"), Textes.T("SEPTEMBRE"), Textes.T("OCTOBRE"), Textes.T("NOVEMBRE"), Textes.T("D\u00c9CEMBRE") };
         var res = new List<string>();
         int mc = -1;
         foreach (var (jour, txt) in trouve)
@@ -325,7 +325,7 @@ public class MondialView : Panel
         var owner = FindForm();
         var f = new Form
         {
-            Text = pistes[allPiste].Nom + " \u2014 aspects exacts " + annee,
+            Text = pistes[allPiste].Nom + Textes.T(" \u2014 aspects exacts ") + annee,
             StartPosition = FormStartPosition.Manual,
             Location = new Point(owner != null ? Math.Max(0, owner.Right - 660) : 100,
                                  owner != null ? owner.Top + 70 : 100),
@@ -340,7 +340,7 @@ public class MondialView : Panel
             Font = new Font("Consolas", 10F),
             Text = lignes.Count > 0
                 ? string.Join(Environment.NewLine, lignes)
-                : "Aucun aspect majeur exact cette ann\u00e9e."
+                : Textes.T("Aucun aspect majeur exact cette ann\u00e9e.")
         };
         ZoomTexte.Branche(tb);
         f.Controls.Add(tb);
@@ -443,7 +443,7 @@ public class MondialView : Panel
         using (var fLegende = new Font("Segoe UI Symbol", 9.5F))
         using (var fTitre = new Font("Segoe UI", 13F, FontStyle.Bold))
         {
-            g.DrawString("Th\u00e8me mondial \u2014 " + annee,
+            g.DrawString(Textes.T("Th\u00e8me mondial") + " \u2014 " + annee,
                          fTitre, Brushes.Black, 10, 8);
 
             // --- anneau du zodiaque, identique au theme natal ---
@@ -631,14 +631,14 @@ public class MondialForm : Form
     public MondialForm(int annee)
     {
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        Text = "Th\u00e8me mondial \u2014 " + annee;
+        Text = Textes.T("Th\u00e8me mondial") + " \u2014 " + annee;
         ClientSize = new Size(980, 840);
         StartPosition = FormStartPosition.CenterParent;
         var vue = new MondialView(annee);
         var bar = new Panel { Dock = DockStyle.Top, Height = 36 };
-        var bAsp = new Button { Text = "Aspects par mois...", Left = 8, Top = 5, Width = 140 };
+        var bAsp = new Button { Text = Textes.T("Aspects par mois..."), Left = 8, Top = 5, Width = 140 };
         bAsp.Click += (s, e) =>
-            new DirectionsForm("Aspects des plan\u00e8tes lentes \u2014 " + annee,
+            new DirectionsForm(Textes.T("Aspects des plan\u00e8tes lentes") + " \u2014 " + annee,
                                vue.ListeAspectsMois(), true).Show(this);
         bar.Controls.Add(bAsp);
         Controls.Add(vue);

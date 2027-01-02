@@ -14,9 +14,9 @@ public static class MewasTexte
     public static List<string> Interpretation(int mewa)
     {
         var r = new List<string>();
-        r.Add("Mewa " + mewa + " — interprétation non incluse dans la version open source.");
-        r.Add("Les textes d'interprétation sont retirés en attendant l'autorisation écrite");
-        r.Add("des ayants droit (démarche en cours). Les calculs restent disponibles.");
+        r.Add(string.Format(Textes.T("Mewa {0} — interprétation non incluse dans la version open source."), mewa));
+        r.Add(Textes.T("Les textes d'interprétation sont retirés en attendant l'autorisation écrite"));
+        r.Add(Textes.T("des ayants droit (démarche en cours). Les calculs restent disponibles."));
         return r;
     }
 }

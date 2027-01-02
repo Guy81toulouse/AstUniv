@@ -54,7 +54,7 @@ public class HarmoniqueForm : Form
     public HarmoniqueForm(Carte c, Theme th)
     {
         this.c = c; this.th = th;
-        Text = "Harmoniques \u2014 " + th.Nom;
+        Text = Textes.T("Harmoniques") + " \u2014 " + th.Nom;
         Font = new Font("Segoe UI", 9F);
         StartPosition = FormStartPosition.CenterParent;
         Size = new Size(1150, 800);
@@ -62,13 +62,13 @@ public class HarmoniqueForm : Form
         KeyDown += (s, e) => { if (e.KeyCode == Keys.Escape) Close(); };
 
         var haut = new Panel { Dock = DockStyle.Top, Height = 36 };
-        haut.Controls.Add(new Label { Text = "Harmonique D", AutoSize = true, Location = new Point(12, 9) });
+        haut.Controls.Add(new Label { Text = Textes.T("Harmonique D"), AutoSize = true, Location = new Point(12, 9) });
         edN = new NumericUpDown { Minimum = 2, Maximum = 36, Value = 4, Location = new Point(100, 5), Width = 62 };
         edN.ValueChanged += (s, e) => { roue.Invalidate(); RemplitFiche(); };
         haut.Controls.Add(edN);
         haut.Controls.Add(new Label
         {
-            Text = "(longitude \u00d7 n, modulo 360) \u2014 aspects : jaune = conjonction, bleu = harmonique, rouge = dissonant",
+            Text = Textes.T("(longitude \u00d7 n, modulo 360) \u2014 aspects : jaune = conjonction, bleu = harmonique, rouge = dissonant"),
             AutoSize = true, Location = new Point(172, 9)
         });
 
@@ -148,24 +148,24 @@ public class HarmoniqueForm : Form
     void RemplitFiche()
     {
         var sb = new System.Text.StringBuilder();
-        sb.AppendLine("HARMONIQUE D" + edN.Value + " \u2014 " + th.Nom);
-        sb.AppendLine("longitude \u00d7 " + edN.Value + ", modulo 360");
+        sb.AppendLine(Textes.T("HARMONIQUE D") + edN.Value + " \u2014 " + th.Nom);
+        sb.AppendLine(string.Format(Textes.T("longitude \u00d7 {0}, modulo 360"), edN.Value));
         sb.AppendLine("");
-        sb.AppendLine("POSITIONS :");
+        sb.AppendLine(Textes.T("POSITIONS :"));
         var corps = CorpsH();
         foreach (var b in corps)
-            sb.AppendLine("  " + b.Glyphe + " " + b.Nom.PadRight(14)
-                + Calcul.NomsSignes[Calcul.SigneDe(b.Lon)].PadRight(11)
+            sb.AppendLine("  " + b.Glyphe + " " + Textes.T(b.Nom).PadRight(14)
+                + Textes.T(Calcul.NomsSignes[Calcul.SigneDe(b.Lon)]).PadRight(11)
                 + Calcul.DegresMinPublic(b.Lon));
         sb.AppendLine("");
-        sb.AppendLine("ASPECTS MAJEURS :");
+        sb.AppendLine(Textes.T("ASPECTS MAJEURS :"));
         var asp = Aspects(corps);
-        if (asp.Count == 0) sb.AppendLine("  (aucun)");
+        if (asp.Count == 0) sb.AppendLine("  " + Textes.T("(aucun)"));
         foreach (var a in asp.OrderBy(x => x.Orb))
-            sb.AppendLine("  " + corps[a.A].Glyphe + " " + corps[a.A].Nom.PadRight(14)
-                + NomAsp[a.Type].PadRight(13)
-                + corps[a.B].Glyphe + " " + corps[a.B].Nom.PadRight(14)
-                + "(orbe " + OrbFr(a.Orb) + ")");
+            sb.AppendLine("  " + corps[a.A].Glyphe + " " + Textes.T(corps[a.A].Nom).PadRight(14)
+                + Textes.T(NomAsp[a.Type]).PadRight(13)
+                + corps[a.B].Glyphe + " " + Textes.T(corps[a.B].Nom).PadRight(14)
+                + "(" + Textes.T("orbe") + " " + OrbFr(a.Orb) + ")");
         fiche.Text = sb.ToString();
     }
 
@@ -192,7 +192,7 @@ public class HarmoniqueForm : Form
         var asp = Aspects(corps);
 
         // titre
-        g.DrawString("Harmonique D" + edN.Value, new Font("Segoe UI", 11F, FontStyle.Bold),
+        g.DrawString(Textes.T("Harmonique D") + edN.Value, new Font("Segoe UI", 11F, FontStyle.Bold),
                      Brushes.Black, 10, 8);
 
         // bande zodiacale coloree (transparence 80) + glyphes des signes

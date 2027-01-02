@@ -11,7 +11,7 @@ public class AideForm : Form
     public AideForm()
     {
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        Text = "Aide \u2014 AstUniv";
+        Text = Textes.T("Aide — AstUniv");
         ClientSize = new Size(940, 640);
         StartPosition = FormStartPosition.CenterScreen;
 
@@ -23,9 +23,9 @@ public class AideForm : Form
         sommaire.AfterSelect += (s, e) => Montre(e.Node.Tag as string ?? "");
 
         var bas = new Panel { Dock = DockStyle.Bottom, Height = 38 };
-        var bCopier = new Button { Text = "Copier la page", Left = 8, Top = 5, Width = 120 };
+        var bCopier = new Button { Text = Textes.T("Copier la page"), Left = 8, Top = 5, Width = 120 };
         bCopier.Click += (s, e) => Clipboard.SetText(texte.Text);
-        var bFermer = new Button { Text = "Fermer", Left = 138, Top = 5, Width = 90,
+        var bFermer = new Button { Text = Textes.T("Fermer"), Left = 138, Top = 5, Width = 90,
                                    DialogResult = DialogResult.Cancel };
         bas.Controls.Add(bCopier);
         bas.Controls.Add(bFermer);
@@ -65,27 +65,27 @@ public class AideForm : Form
     {
         var res = new List<(string, string)>
         {
-            ("Bienvenue", Bienvenue()),
-            ("1. G\u00e9rer les th\u00e8mes", GererThemes()),
-            ("2. Le lieu de naissance (en ligne)", GererLieux()),
-            ("3. Pr\u00e9f\u00e9rences", PreferencesTxt()),
-            ("4. La roue du th\u00e8me", RoueTxt()),
-            ("5. Clic gauche : allumer", AllumageTxt()),
-            ("6. Clic droit : correspondances", CorrespondancesTxt()),
-            ("7. Les menus par tradition", MenuVoirTxt()),
-            ("8. Le th\u00e8me tib\u00e9tain", TibetainTxt()),
-            ("9. Le th\u00e8me v\u00e9dique (Jyotish)", VediqueTxt()),
-            ("10. Le tableau des aspects et les aspects dat\u00e9s", AspectsTxt()),
-            ("11. Les directions", DirectionsTxt()),
-            ("12. Signature plan\u00e9taire", SignatureTxt()),
-            ("13. Impression", ImpressionTxt()),
-            ("14. La base de donn\u00e9es", BaseTxt()),
-            ("15. Le tirage du Yi King", YiKingTxt()),
-            ("16. Les calculs du th\u00e8me natal", CalculsTxt()),
-            ("17. Questions fr\u00e9quentes", FaqTxt()),
-            ("18. Le thème mondial", MondialTxt()),
-            ("19. La concentration planétaire", ConcentrationTxt()),
-            ("20. Crédits et licences", CreditsTxt())
+            (Textes.T("Bienvenue"), Textes.T(Bienvenue())),
+            (Textes.T("1. Gérer les thèmes"), Textes.T(GererThemes())),
+            (Textes.T("2. Le lieu de naissance (en ligne)"), Textes.T(GererLieux())),
+            (Textes.T("3. Préférences"), Textes.T(PreferencesTxt())),
+            (Textes.T("4. La roue du thème"), Textes.T(RoueTxt())),
+            (Textes.T("5. Clic gauche : allumer"), Textes.T(AllumageTxt())),
+            (Textes.T("6. Clic droit : correspondances"), Textes.T(CorrespondancesTxt())),
+            (Textes.T("7. Les menus par tradition"), Textes.T(MenuVoirTxt())),
+            (Textes.T("8. Le thème tibétain"), Textes.T(TibetainTxt())),
+            (Textes.T("9. Le thème védique (Jyotish)"), Textes.T(VediqueTxt())),
+            (Textes.T("10. Le tableau des aspects et les aspects datés"), Textes.T(AspectsTxt())),
+            (Textes.T("11. Les directions"), Textes.T(DirectionsTxt())),
+            (Textes.T("12. Signature planétaire"), Textes.T(SignatureTxt())),
+            (Textes.T("13. Impression"), Textes.T(ImpressionTxt())),
+            (Textes.T("14. La base de données"), Textes.T(BaseTxt())),
+            (Textes.T("15. Le tirage du Yi King"), Textes.T(YiKingTxt())),
+            (Textes.T("16. Les calculs du thème natal"), Textes.T(CalculsTxt())),
+            (Textes.T("17. Questions fréquentes"), Textes.T(FaqTxt())),
+            (Textes.T("18. Le thème mondial"), Textes.T(MondialTxt())),
+            (Textes.T("19. La concentration planétaire"), Textes.T(ConcentrationTxt())),
+            (Textes.T("20. Crédits et licences"), Textes.T(CreditsTxt()))
         };
         return res;
     }

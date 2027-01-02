@@ -23,7 +23,7 @@ public class ChinoisForm : Form
     public ChinoisForm(Theme th, Carte c)
     {
         this.th = th; this.c = c;
-        Text = "Th\u00e8me chinois (Ba Zi) \u2014 " + th.Nom;
+        Text = Textes.T("Thème chinois (Ba Zi)") + " — " + th.Nom;
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         StartPosition = FormStartPosition.CenterParent;
         Font = new Font("Segoe UI", 9F);
@@ -54,14 +54,14 @@ public class ChinoisForm : Form
         };
 
         // ---- roue 1 : les 12 animaux et leurs elements ----
-        var l1 = new Label { Text = "Roue des 12 animaux et des cinq \u00e9l\u00e9ments",
+        var l1 = new Label { Text = Textes.T("Roue des 12 animaux et des cinq éléments"),
                              Left = 12, Top = 10, AutoSize = true };
         roue1 = new Panel { Left = 12, Top = 28, Width = cw, Height = cw };
         roue1.Paint += Roue1Paint;
         roue1.MouseClick += Roue1Clic;
 
         // ---- roue 2 : constellations (28 xiu + 27 nakshatras) ----
-        l2 = new Label { Text = "Zodiaque sid\u00e9ral (Lahiri) \u2014 28 xiu et 27 nakshatras",
+        l2 = new Label { Text = Textes.T("Zodiaque sidéral (Lahiri) — 28 xiu et 27 nakshatras"),
                          Left = 12, Top = 28 + cw + 8, AutoSize = true };
         roue2 = new Panel { Left = 12, Top = 28 + cw + 28, Width = cw, Height = cw };
         roue2.Paint += Roue2Paint;
@@ -88,7 +88,7 @@ public class ChinoisForm : Form
         split.Panel2.Controls.Add(tx);
         // bandeau du haut du volet de droite : ouverture de la fenetre Yi King
         var pHaut = new Panel { Dock = DockStyle.Top, Height = 32 };
-        var bYi = new Button { Text = "Tirage Yi King...", Left = 8, Top = 3, Width = 130 };
+        var bYi = new Button { Text = Textes.T("Tirage Yi King..."), Left = 8, Top = 3, Width = 130 };
         bYi.Click += (s, e) => new YiKingForm(th, c).Show(this);
         pHaut.Controls.Add(bYi);
         split.Panel2.Controls.Add(pHaut);
@@ -161,7 +161,7 @@ public class ChinoisForm : Form
         float R = Math.Min(W, H) / 2f - 12;
         if (R < 90)
         {
-            g.DrawString("Fen\u00eatre trop petite", Font, Brushes.Gray, 10, 10);
+            g.DrawString(Textes.T("Fenêtre trop petite"), Font, Brushes.Gray, 10, 10);
             return;
         }
         float Ri = R * 0.68f;                    // rayon interieur de la couronne
@@ -223,9 +223,9 @@ public class ChinoisForm : Form
         Calcul.TempsTibetain(c, out double losar, out int anTib);
         int anT = anTib - 4;
         int tronc = ((anT % 10) + 10) % 10;
-        string annee = Calcul.ElementsTib[tronc / 2] + " " +
-            (tronc % 2 == 0 ? "Yang" : "Yin") + " \u2014 " +
-            Calcul.AnimauxTib[((anT % 12) + 12) % 12];
+        string annee = Textes.T(Calcul.ElementsTib[tronc / 2]) + " " +
+            (tronc % 2 == 0 ? "Yang" : "Yin") + " — " +
+            Textes.T(Calcul.AnimauxTib[((anT % 12) + 12) % 12]);
         // centre : nom en gras et remonte, annee element-polarite-animal ;
         // un seul medaillon d'element, seulement quand l'element de
         // l'annee est celui du signe animal (element "en nature")
@@ -262,7 +262,7 @@ public class ChinoisForm : Form
         float R = Math.Min(W, H) / 2f - 12;
         if (R < 90)
         {
-            g.DrawString("Fen\u00eatre trop petite", Font, Brushes.Gray, 10, 10);
+            g.DrawString(Textes.T("Fenêtre trop petite"), Font, Brushes.Gray, 10, 10);
             return;
         }
         float R1 = R * 0.74f;                    // limite xiu / nakshatras
@@ -515,10 +515,10 @@ public class ChinoisForm : Form
             // 28 xiu, largeurs proportionnelles (Chinois.XiuDu, total 365)
             string[] palais =
             {
-                "palais de l'Est (Dragon azur)",
-                "palais du Nord (Tortue noire)",
-                "palais de l'Ouest (Tigre blanc)",
-                "palais du Sud (Oiseau vermillon)"
+                Textes.T("palais de l'Est (Dragon azur)"),
+                Textes.T("palais du Nord (Tortue noire)"),
+                Textes.T("palais de l'Ouest (Tigre blanc)"),
+                Textes.T("palais du Sud (Oiseau vermillon)")
             };
             double seuil2 = 0.0;
             for (int i = 0; i < Chinois.XiuCar.Length; i++)
@@ -527,7 +527,7 @@ public class ChinoisForm : Form
                 if (lon >= seuil2 && lon < d2)
                 {
                     txt = Chinois.XiuCar[i] + " (" + Chinois.XiuPinyin[i]
-                        + ") \u2014 " + XiuImageRoue2[i] + ", " + palais[i / 7];
+                        + ") — " + Textes.T(XiuImageRoue2[i]) + ", " + palais[i / 7];
                     break;
                 }
                 seuil2 = d2;
@@ -538,8 +538,8 @@ public class ChinoisForm : Form
             // 27 nakshatras, 13 deg 20 min chacun
             int k = (int)(lon / (360.0 / 27.0));
             if (k > 26) k = 26;
-            txt = NaksRoue2[k] + " — seigneur "
-                + SeigneursNakRoue2[k % 9] + " : " + DefNaksRoue2[k];
+            txt = NaksRoue2[k] + Textes.T(" — seigneur ")
+                + Textes.T(SeigneursNakRoue2[k % 9]) + " : " + Textes.T(DefNaksRoue2[k]);
         }
         else
         {
@@ -550,7 +550,7 @@ public class ChinoisForm : Form
                 if (ddx * ddx + ddy * ddy < 14f * 14f
                     && DefCorpsRoue2.TryGetValue(nom, out var def))
                 {
-                    txt = nom + " \u2014 " + def;
+                    txt = Textes.T(nom) + " — " + Textes.T(def);
                     break;
                 }
             }
@@ -613,11 +613,11 @@ public class ChinoisForm : Form
         string txt = null;
         float rAn = (R + Ri) / 2f + 6f, tAn = (R - Ri) * 0.52f;
         if (Math.Abs(rr - rAn) < tAn / 2f)
-            txt = Calcul.AnimauxTib[s] + " (" + Calcul.ElementsTib[ElemAnimal[s]]
-                + ") \u2014 " + DefAnimauxRoue[s];
+            txt = Textes.T(Calcul.AnimauxTib[s]) + " (" + Textes.T(Calcul.ElementsTib[ElemAnimal[s]])
+                + ") — " + Textes.T(DefAnimauxRoue[s]);
         else if (Math.Abs(rr - Ri) < 14f)
-            txt = Calcul.ElementsTib[ElemAnimal[s]] + " \u2014 "
-                + DefElementsRoue[ElemAnimal[s]];
+            txt = Textes.T(Calcul.ElementsTib[ElemAnimal[s]]) + " — "
+                + Textes.T(DefElementsRoue[ElemAnimal[s]]);
         if (txt == null) return;
         var menu = new ContextMenuStrip();
         var item = menu.Items.Add(txt) as ToolStripMenuItem;

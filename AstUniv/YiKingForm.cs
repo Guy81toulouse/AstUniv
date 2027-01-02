@@ -35,7 +35,7 @@ public class YiKingForm : Form
 
     public YiKingForm(Theme th, Carte c)
     {
-        Text = "Yi King \u2014 " + th.Nom;
+        Text = Textes.T("Yi King") + " — " + th.Nom;
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         StartPosition = FormStartPosition.CenterParent;
         Font = new Font("Segoe UI", 9F);
@@ -48,17 +48,17 @@ public class YiKingForm : Form
         ClientSize = new Size(780, lh + 298);
 
         // ---- hexagramme de naissance, reduit de moitie, en haut de la fenetre ----
-        var lN = new Label { Text = "Hexagramme de naissance \u2014 sup = Jour, inf = Heure",
+        var lN = new Label { Text = Textes.T("Hexagramme de naissance — sup = Jour, inf = Heure"),
                              Left = 12, Top = 10, AutoSize = true };
         pNatal = new Panel { Left = 12, Top = 30, Width = 230, Height = (lh - 14) / 2 + 30 };
         pNatal.Paint += PNatalPaint;
 
         // ---- nouvelle consultation independante, puis tirage par les trois pieces ----
         int qy = pNatal.Bottom + 12;
-        var lQ = new Label { Text = "Nouvelle consultation :\n(tirage ind\u00e9pendant)", Left = 12, Top = qy + 3, AutoSize = true };
+        var lQ = new Label { Text = Textes.T("Nouvelle consultation :\n(tirage indépendant)"), Left = 12, Top = qy + 3, AutoSize = true };
         tbQuestion = new TextBox { Left = 165, Top = qy, Width = 400 };
         bCommencer = new Button { Left = 585, Top = qy - 2, Width = 130, Height = 28,
-                                  Text = "Commencer..." };
+                                  Text = Textes.T("Commencer...") };
         bCommencer.Click += (s, e) => Commencer();
         pTirage = new Panel { Left = 12, Top = qy + 54, Width = ClientSize.Width - 24,
                               Height = ClientSize.Height - (qy + 54) - 142 };
@@ -105,7 +105,7 @@ public class YiKingForm : Form
     {
         tirage = null; nbTraits = 0; numDepart = numArrivee = 0;
         commence = true;
-        bCommencer.Text = "Nouveau tirage...";
+        bCommencer.Text = Textes.T("Nouveau tirage...");
         pTirage.Invalidate();
         MAJTextes();
     }
@@ -235,8 +235,8 @@ public class YiKingForm : Form
             rectPieces = new Rectangle(w / 2 - 60, 6, 120, 38);
             DessinePieces(g, rectPieces);
             Centre(g, nbTraits == 0
-                       ? "Pressez six fois sur les pi\u00e8ces, du bas vers le haut"
-                       : "Pressez encore " + (6 - nbTraits) + " fois sur les pi\u00e8ces",
+                       ? Textes.T("Pressez six fois sur les pièces, du bas vers le haut")
+                       : string.Format(Textes.T("Pressez encore {0} fois sur les pièces"), 6 - nbTraits),
                    fT, 50, w);
         }
 
@@ -246,7 +246,7 @@ public class YiKingForm : Form
         if (nbTraits < 6)
         {
             DessineHexagramme(g, new Rectangle(w / 2 - 90, 64, 180, hz), tirage, nbTraits);
-            Centre(g, "Trait " + nbTraits + " sur 6", fT, h - 38, w);
+            Centre(g, string.Format(Textes.T("Trait {0} sur 6"), nbTraits), fT, h - 38, w);
             return;
         }
 
@@ -262,8 +262,8 @@ public class YiKingForm : Form
                 pen.CustomEndCap = new AdjustableArrowCap(5, 6);
                 g.DrawLine(pen, w / 2 - 32, 64 + hz / 2, w / 2 + 32, 64 + hz / 2);
             }
-            string cg = Chinois.GlypheHex(numDepart) + " N\u00ba " + numDepart + " \u2014 présent";
-            string cd = Chinois.GlypheHex(numArrivee) + " N\u00ba " + numArrivee + " \u2014 tendance";
+            string cg = Chinois.GlypheHex(numDepart) + " N\u00ba " + numDepart + Textes.T(" — présent");
+            string cd = Chinois.GlypheHex(numArrivee) + " N\u00ba " + numArrivee + Textes.T(" — tendance");
             var sc = g.MeasureString(cg, fT);
             var sd = g.MeasureString(cd, fT);
             g.DrawString(cg, fT, Brushes.Black, 8 + (lg - sc.Width) / 2f, h - 38);
@@ -273,7 +273,7 @@ public class YiKingForm : Form
         {
             DessineHexagramme(g, new Rectangle(w / 2 - 90, 64, 180, hz), tirage);
             Centre(g, Chinois.GlypheHex(numDepart) + "  N\u00ba " + numDepart +
-                      "\u2014 aucun trait mutable : l'oracle est fixe", fT, h - 38, w);
+                      Textes.T("— aucun trait mutable : l'oracle est fixe"), fT, h - 38, w);
         }
     }
 
@@ -281,60 +281,59 @@ public class YiKingForm : Form
     void MAJTextes()
     {
         var lignes = new List<string>();
-        lignes.Add("\u2500\u2500 HEXAGRAMME DE NAISSANCE (YI KING) \u2500\u2500");
+        lignes.Add(Textes.T("── HEXAGRAMME DE NAISSANCE (YI KING) ──"));
         lignes.Add("");
         lignes.Add("  " + Chinois.GlypheHex(numNatal) + " N\u00ba " + numNatal + " \u2014 " + Chinois.NomHex(numNatal));
-        lignes.Add("  Trigramme sup\u00e9rieur : " + Chinois.TrigrammeTxt(trigSup) + " \u2014 pilier du Jour");
-        lignes.Add("  Trigramme inf\u00e9rieur : " + Chinois.TrigrammeTxt(trigInf) + " \u2014 pilier de l'Heure");
-        lignes.Add("  Jugement : " + Chinois.TexteHex(numNatal));
-        lignes.Add("  Image : " + Chinois.TexteImage(numNatal));
+        lignes.Add(string.Format(Textes.T("  Trigramme supérieur : {0} — pilier du Jour"), Chinois.TrigrammeTxt(trigSup)));
+        lignes.Add(string.Format(Textes.T("  Trigramme inférieur : {0} — pilier de l'Heure"), Chinois.TrigrammeTxt(trigInf)));
+        lignes.Add("  " + Textes.T("Jugement : ") + Chinois.TexteHex(numNatal));
+        lignes.Add("  " + Textes.T("Image : ") + Chinois.TexteImage(numNatal));
 
         if (commence)
         {
             lignes.Add("");
-            lignes.Add("\u2500\u2500 NOUVELLE CONSULTATION \u2500\u2500");
-            lignes.Add("\u2500\u2500 TIRAGE IND\u00c9PENDANT PAR LES TROIS PI\u00c8CES \u2500\u2500");
+            lignes.Add(Textes.T("── NOUVELLE CONSULTATION ──"));
+            lignes.Add(Textes.T("── TIRAGE INDÉPENDANT PAR LES TROIS PIÈCES ──"));
             lignes.Add("");
             string q = tbQuestion.Text.Trim();
-            lignes.Add("  Question : " + (q.Length > 0 ? q : "(non précisée)"));
+            lignes.Add("  " + Textes.T("Question : ") + (q.Length > 0 ? q : Textes.T("(non précisée)")));
             lignes.Add("");
             if (nbTraits < 6)
             {
                 lignes.Add(nbTraits == 0
-                    ? "  Tirage lancé : pressez six fois sur les piéces."
-                    : "  Tirage en cours : trait " + nbTraits + " sur 6 \u2014 pressez encore " +
-                      (6 - nbTraits) + " fois.");
+                    ? Textes.T("  Tirage lancé : pressez six fois sur les piéces.")
+                    : string.Format(Textes.T("  Tirage en cours : trait {0} sur 6 — pressez encore {1} fois."),
+                        nbTraits, 6 - nbTraits));
                 if (nbTraits > 0)
-                    lignes.Add("  Traits déjà tirés (du bas vers le haut) : " +
-                               string.Join("  ", tirage.Take(nbTraits)) +
-                               "   (6 vieux Yin bleu, 7 jeune Yang, 8 jeune Yin, 9 vieux Yang rouge)");
+                    lignes.Add(string.Format(Textes.T("  Traits déjà tirés (du bas vers le haut) : {0}   (6 vieux Yin bleu, 7 jeune Yang, 8 jeune Yin, 9 vieux Yang rouge)"),
+                               string.Join("  ", tirage.Take(nbTraits))));
             }
             else
             {
             lignes.Add("  " + Chinois.GlypheHex(numDepart) + " N\u00ba " + numDepart + " \u2014 " + Chinois.NomHex(numDepart));
-            lignes.Add("  Traits du bas vers le haut : " + string.Join("  ", tirage) +
-                       "   (6 vieux Yin bleu, 7 jeune Yang, 8 jeune Yin, 9 vieux Yang rouge)");
+            lignes.Add(string.Format(Textes.T("  Traits du bas vers le haut : {0}   (6 vieux Yin bleu, 7 jeune Yang, 8 jeune Yin, 9 vieux Yang rouge)"),
+                       string.Join("  ", tirage)));
             var mut = Enumerable.Range(0, 6).Where(i => tirage[i] == 6 || tirage[i] == 9).ToList();
             foreach (int i in mut)
             {
-                lignes.Add("  Trait " + (i + 1) + " : " +
-                    (tirage[i] == 9 ? "vieux Yang (pastille rouge) \u2014 il se transforme en Yin" :
-                                      "vieux Yin (pastille bleue) \u2014 il se transforme en Yang"));
+                lignes.Add(string.Format(Textes.T("  Trait {0} : {1}"), i + 1,
+                    tirage[i] == 9 ? Textes.T("vieux Yang (pastille rouge) — il se transforme en Yin") :
+                                      Textes.T("vieux Yin (pastille bleue) — il se transforme en Yang")));
                 lignes.Add("      " + Chinois.TexteTrait(numDepart, i + 1));
             }
-            lignes.Add("  Jugement : " + Chinois.TexteHex(numDepart));
-            lignes.Add("  Image : " + Chinois.TexteImage(numDepart));
+            lignes.Add("  " + Textes.T("Jugement : ") + Chinois.TexteHex(numDepart));
+            lignes.Add("  " + Textes.T("Image : ") + Chinois.TexteImage(numDepart));
             if (mut.Count > 0)
             {
                 lignes.Add("");
-                lignes.Add("  Tendance : " + Chinois.GlypheHex(numArrivee) + " N\u00ba " + numArrivee +
+                lignes.Add("  " + Textes.T("Tendance : ") + Chinois.GlypheHex(numArrivee) + " N\u00ba " + numArrivee +
                            " \u2014 " + Chinois.NomHex(numArrivee));
-                lignes.Add("  Jugement de la tendance : " + Chinois.TexteHex(numArrivee));
-                lignes.Add("  Image de la tendance : " + Chinois.TexteImage(numArrivee));
+                lignes.Add("  " + Textes.T("Jugement de la tendance : ") + Chinois.TexteHex(numArrivee));
+                lignes.Add("  " + Textes.T("Image de la tendance : ") + Chinois.TexteImage(numArrivee));
             }
             else
             {
-                lignes.Add("  Aucun trait mutable : l'oracle est fixe, pas de tendance.");
+                lignes.Add(Textes.T("  Aucun trait mutable : l'oracle est fixe, pas de tendance."));
             }
             }
         }

@@ -66,15 +66,15 @@ public static class Db
                 if (!creerSansDemander)
                 {
                     var rep = MessageBox.Show(
-                        "Ce fichier n\u2019est pas une base AstUniv\n"
-                        + "(table \u00ab themes \u00bb absente).\n\n"
-                        + "Cr\u00e9er une table \u00ab themes \u00bb vide dans ce fichier ?\n"
-                        + "(Non : abandonner, rien n\u2019est modifi\u00e9.)",
-                        "Base de donn\u00e9es", MessageBoxButtons.YesNo,
+                        Textes.T("Ce fichier n\u2019est pas une base AstUniv\n")
+                        + Textes.T("(table \u00ab themes \u00bb absente).\n\n")
+                        + Textes.T("Cr\u00e9er une table \u00ab themes \u00bb vide dans ce fichier ?\n")
+                        + Textes.T("(Non : abandonner, rien n\u2019est modifi\u00e9.)"),
+                        Textes.T("Base de donn\u00e9es"), MessageBoxButtons.YesNo,
                         MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2);
                     if (rep != DialogResult.Yes)
                     {
-                        Erreur = "Ouverture annul\u00e9e : table \u00ab themes \u00bb absente (rien n'a \u00e9t\u00e9 modifi\u00e9).";
+                        Erreur = Textes.T("Ouverture annul\u00e9e : table \u00ab themes \u00bb absente (rien n'a \u00e9t\u00e9 modifi\u00e9).");
                         co.Dispose();
                         Chemin = "";
                         return false;

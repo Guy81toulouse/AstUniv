@@ -23,19 +23,19 @@ public class VediqueForm : Form
     {
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         this.th = th; this.c = c;
-        Text = "Th\u00e8me v\u00e9dique (Jyotish) \u2014 " + th.Nom;
+        Text = Textes.T("Thème védique (Jyotish)") + " — " + th.Nom;
         StartPosition = FormStartPosition.CenterParent;
         Font = new Font("Segoe UI", 9F);
 
         var ecran = Screen.FromControl(this).Bounds;
         int cw = Math.Min(424, (ecran.Height - 150) / 2);
 
-        var l1 = new Label { Text = "Rasi (D1) \u2014 zodiaque sid\u00e9ral Lahiri (nord-indien)",
+        var l1 = new Label { Text = Textes.T("Rasi (D1) — zodiaque sidéral Lahiri (nord-indien)"),
                              Left = 12, Top = 10, AutoSize = true };
         chart1 = new Panel { Left = 12, Top = 28, Width = cw, Height = cw };
         chart1.Paint += Chart1Paint;
 
-        var l9 = new Label { Text = "Navamsa (D9) \u2014 sud-indien",
+        var l9 = new Label { Text = Textes.T("Navamsa (D9) — sud-indien"),
                              Left = 12, Top = 28 + cw + 8, AutoSize = true };
         chart9 = new Panel { Left = 12, Top = 28 + cw + 28, Width = cw, Height = cw };
         chart9.Paint += Chart9Paint;
@@ -176,12 +176,12 @@ public class VediqueForm : Form
     string FicheTexte()
     {
         var sb = new System.Text.StringBuilder();
-        sb.AppendLine("THEME VEDIQUE (JYOTISH) \u2014 " + th.Nom);
-        sb.AppendLine("Zodiaque sid\u00e9ral Lahiri (ayanamsa " +
-            AyanamsaLahiri().ToString("0.####") + "\u00b0)");
+        sb.AppendLine(Textes.T("THEME VEDIQUE (JYOTISH)") + " — " + th.Nom);
+        sb.AppendLine(string.Format(Textes.T("Zodiaque sidéral Lahiri (ayanamsa {0}°)"),
+            AyanamsaLahiri().ToString("0.####")));
         sb.AppendLine("");
-        sb.AppendLine("GRAHAS (plan\u00e8tes) \u2014 les maisons (bhava) sont des signes");
-        sb.AppendLine("entiers compt\u00e9s depuis le signe de l'Ascendant sid\u00e9ral :");
+        sb.AppendLine(Textes.T("GRAHAS (planètes) — les maisons (bhava) sont des signes"));
+        sb.AppendLine(Textes.T("entiers comptés depuis le signe de l'Ascendant sidéral :"));
         sb.AppendLine("");
 
         double asc = Sid(c.Asc);
@@ -193,14 +193,14 @@ public class VediqueForm : Form
             double dans = b.sid - nak * (40.0 / 3.0);
             int pada = (int)(dans / (10.0 / 3.0)) % 4 + 1;
             int bhava = ((signe - signeAsc) % 12 + 12) % 12 + 1;
-            sb.AppendLine("  " + b.glyphe + " " + b.nom.PadRight(11)
-                + Calcul.NomsSignes[signe].PadRight(11) + Frac(b.sid % 30.0).PadRight(9)
+            sb.AppendLine("  " + b.glyphe + " " + Textes.T(b.nom).PadRight(11)
+                + Textes.T(Calcul.NomsSignes[signe]).PadRight(11) + Frac(b.sid % 30.0).PadRight(9)
                 + Calcul.GyoukarSkt[nak].PadRight(13) + "pada " + pada);
-            sb.AppendLine("      " + ("D9 : " + Calcul.NomsSignes[D9(b.sid)]).PadRight(21)
+            sb.AppendLine("      " + ("D9 : " + Textes.T(Calcul.NomsSignes[D9(b.sid)])).PadRight(21)
                 + "bhava " + bhava.ToString("00")
                 + (b.retro ? "  R" : ""));
         }
-        sb.AppendLine("  Ascendant       " + Calcul.NomsSignes[signeAsc].PadRight(11)
+        sb.AppendLine("  Ascendant       " + Textes.T(Calcul.NomsSignes[signeAsc]).PadRight(11)
             + Frac(asc % 30.0));
         sb.AppendLine("");
         // detail complet de la demeure de la Lune (divinite, symbole,
@@ -208,33 +208,33 @@ public class VediqueForm : Form
         var lune = Corps().First(x => x.nom == "Lune");
         int nakL = (int)(lune.sid / (40.0 / 3.0)) % 27;
         double dansL = lune.sid - nakL * (40.0 / 3.0);
-        sb.AppendLine("NAKSHATRA DE LA LUNE (l'esprit, le mental v\u00e9dique) :");
+        sb.AppendLine(Textes.T("NAKSHATRA DE LA LUNE (l'esprit, le mental védique) :"));
         foreach (var l in Nakshatras.DemeureDetail(nakL, dansL))
             sb.AppendLine(Wrap(l));
         sb.AppendLine("");
 
         // ---- periodes Vimshottari ----
-        sb.AppendLine("PERIODES VIMSHOTTARI DASHA (cycle de 120 ans) :");
+        sb.AppendLine(Textes.T("PERIODES VIMSHOTTARI DASHA (cycle de 120 ans) :"));
         sb.AppendLine("");
         int seignL = nakL % 9;
         double[] durees = DureesV;
         string[] seigneurs = SeigneursV;
         double t0 = c.Tjd - (dansL / (40.0 / 3.0)) * durees[seignL] * 365.25;
-        sb.AppendLine("  Mahadashas (la naissance tombe dans la premi\u00e8re) :");
+        sb.AppendLine(Textes.T("  Mahadashas (la naissance tombe dans la première) :"));
         double t = t0;
         for (int k = 0; k < 9; k++)
         {
             int idx = (seignL + k) % 9;
             double fin = t + durees[idx] * 365.25;
-            sb.AppendLine("    " + seigneurs[idx].PadRight(10)
+            sb.AppendLine("    " + Textes.T(seigneurs[idx]).PadRight(10)
                 + DateFr(t) + "  \u2192  " + DateFr(fin)
-                + (k == 0 ? "   (naissance)" : ""));
+                + (k == 0 ? Textes.T("   (naissance)") : ""));
             t = fin;
         }
         sb.AppendLine("");
         // antardashas de la mahadasha en cours a la naissance (la premiere)
-        sb.AppendLine("  Antardashas de la mahadasha " + seigneurs[seignL]
-            + " (en cours \u00e0 la naissance) :");
+        sb.AppendLine(string.Format(Textes.T("  Antardashas de la mahadasha {0} (en cours à la naissance) :"),
+            Textes.T(seigneurs[seignL])));
         double ta = t0;
         for (int j = 0; j < 9; j++)
         {
@@ -242,39 +242,39 @@ public class VediqueForm : Form
             double dur = durees[seignL] * durees[idx] / 120.0 * 365.25;
             double fin = ta + dur;
             bool naissance = c.Tjd >= ta && c.Tjd < fin;
-            sb.AppendLine("      " + seigneurs[seignL] + " / " + seigneurs[idx].PadRight(10)
+            sb.AppendLine("      " + Textes.T(seigneurs[seignL]) + " / " + Textes.T(seigneurs[idx]).PadRight(10)
                 + DateFr(ta) + "  \u2192  " + DateFr(fin)
-                + (naissance ? "   (naissance)" : ""));
+                + (naissance ? Textes.T("   (naissance)") : ""));
             ta = fin;
         }
         sb.AppendLine("");
         // ---- vargas : D2 Hora, D3 Drekkana, D4, D7, D10, D12 ----
-        sb.AppendLine("VARGAS (divisions du signe) \u2014 D2 Hora (ressources,");
-        sb.AppendLine("r\u00e9gents Soleil et Lune), D3 Drekkana (fratrie, courage),");
-        sb.AppendLine("D4 Chaturthamsa (fortune, biens, habitations), D7 Saptamsa");
-        sb.AppendLine("(enfants, cr\u00e9ation), D10 Dasamsa (carri\u00e8re, actions");
-        sb.AppendLine("publiques), D12 Dwadasamsa (parents, lign\u00e9e) :");
+        sb.AppendLine(Textes.T("VARGAS (divisions du signe) — D2 Hora (ressources,"));
+        sb.AppendLine(Textes.T("régents Soleil et Lune), D3 Drekkana (fratrie, courage),"));
+        sb.AppendLine(Textes.T("D4 Chaturthamsa (fortune, biens, habitations), D7 Saptamsa"));
+        sb.AppendLine(Textes.T("(enfants, création), D10 Dasamsa (carrière, actions"));
+        sb.AppendLine(Textes.T("publiques), D12 Dwadasamsa (parents, lignée) :"));
         sb.AppendLine("");
         foreach (var b in Corps())
         {
             int d2 = D2(b.sid);
-            sb.AppendLine("  " + b.glyphe + " " + b.nom.PadRight(14)
-                + ("D2 : " + Calcul.NomsSignes[d2] + " (" + (d2 == 4 ? "Soleil" : "Lune") + ")").PadRight(20)
-                + ("D3 : " + Calcul.NomsSignes[D3(b.sid)]).PadRight(15)
-                + "D4 : " + Calcul.NomsSignes[D4(b.sid)]);
-            sb.AppendLine("      " + ("D7 : " + Calcul.NomsSignes[D7(b.sid)]).PadRight(15)
-                + ("D10 : " + Calcul.NomsSignes[D10(b.sid)]).PadRight(16)
-                + "D12 : " + Calcul.NomsSignes[D12(b.sid)]);
+            sb.AppendLine("  " + b.glyphe + " " + Textes.T(b.nom).PadRight(14)
+                + ("D2 : " + Textes.T(Calcul.NomsSignes[d2]) + " (" + (d2 == 4 ? Textes.T(Calcul.NomsPlanetes[0]) : Textes.T(Calcul.NomsPlanetes[1])) + ")").PadRight(20)
+                + ("D3 : " + Textes.T(Calcul.NomsSignes[D3(b.sid)])).PadRight(15)
+                + "D4 : " + Textes.T(Calcul.NomsSignes[D4(b.sid)]));
+            sb.AppendLine("      " + ("D7 : " + Textes.T(Calcul.NomsSignes[D7(b.sid)])).PadRight(15)
+                + ("D10 : " + Textes.T(Calcul.NomsSignes[D10(b.sid)])).PadRight(16)
+                + "D12 : " + Textes.T(Calcul.NomsSignes[D12(b.sid)]));
         }
         int d2a = D2(asc);
         sb.AppendLine("  Ascendant".PadRight(18)
-            + ("D2 : " + Calcul.NomsSignes[d2a] + " (" + (d2a == 4 ? "Soleil" : "Lune") + ")").PadRight(20)
-            + ("D3 : " + Calcul.NomsSignes[D3(asc)]).PadRight(15)
-            + "D4 : " + Calcul.NomsSignes[D4(asc)]);
+            + ("D2 : " + Textes.T(Calcul.NomsSignes[d2a]) + " (" + (d2a == 4 ? Textes.T(Calcul.NomsPlanetes[0]) : Textes.T(Calcul.NomsPlanetes[1])) + ")").PadRight(20)
+            + ("D3 : " + Textes.T(Calcul.NomsSignes[D3(asc)])).PadRight(15)
+            + "D4 : " + Textes.T(Calcul.NomsSignes[D4(asc)]));
         sb.AppendLine(new string(' ', 18)
-            + ("D7 : " + Calcul.NomsSignes[D7(asc)]).PadRight(15)
-            + ("D10 : " + Calcul.NomsSignes[D10(asc)]).PadRight(16)
-            + "D12 : " + Calcul.NomsSignes[D12(asc)]);
+            + ("D7 : " + Textes.T(Calcul.NomsSignes[D7(asc)])).PadRight(15)
+            + ("D10 : " + Textes.T(Calcul.NomsSignes[D10(asc)])).PadRight(16)
+            + "D12 : " + Textes.T(Calcul.NomsSignes[D12(asc)]));
         sb.AppendLine("");
         // table des 27 demeures comme dans la fiche tibetaine : seigneur
         // Vimshottari, divinite presidante et symbole de chacune ; celles
@@ -412,7 +412,7 @@ public class VediqueForm : Form
             var a = Maisons[maison - 1];
             float xl = (float)(a[0] * w), yl = (float)(a[1] * h);
             float xc = (float)(a[2] * w), yc = (float)(a[3] * h);
-            string nom = Calcul.NomsSignes[signe].Substring(0, 3);
+            string nom = Textes.T(Calcul.NomsSignes[signe]).Substring(0, 3);
             var sz = g.MeasureString(nom, fSigne);
             // etiquette du signe dans la couleur de son element
             using var bSigne = new SolidBrush(CouleurElement(signe));

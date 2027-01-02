@@ -265,14 +265,14 @@ public class ExportThemesForm : Form
 {
     public ExportThemesForm()
     {
-        Text = "Exporter les th\u00e8mes";
+        Text = Textes.T("Exporter les th\u00e8mes");
         ClientSize = new Size(440, 520);
         StartPosition = FormStartPosition.CenterParent;
         MaximizeBox = false;
         MinimizeBox = false;
         FormBorderStyle = FormBorderStyle.FixedDialog;
 
-        var lTitre = new Label { Text = "Th\u00e8mes \u00e0 exporter :", Left = 12, Top = 12, AutoSize = true };
+        var lTitre = new Label { Text = Textes.T("Th\u00e8mes \u00e0 exporter :"), Left = 12, Top = 12, AutoSize = true };
         var liste = new CheckedListBox
         {
             Left = 12, Top = 36, Width = 416, Height = 380,
@@ -282,17 +282,17 @@ public class ExportThemesForm : Form
         var tous = Db.TousLesThemes();
         if (tous.Count == 0)
         {
-            MessageBox.Show(this, "Aucun th\u00e8me \u00e0 exporter dans la base.", "Exporter",
+            MessageBox.Show(this, Textes.T("Aucun th\u00e8me \u00e0 exporter dans la base."), Textes.T("Exporter"),
                             MessageBoxButtons.OK, MessageBoxIcon.Information);
             Shown += (s, e) => Close();
             return;
         }
         foreach (var t in tous) liste.Items.Add(t.Nom, true);
 
-        var bTous = new Button { Text = "Tout cocher", Left = 12, Top = 470, Width = 110, Height = 30, Anchor = AnchorStyles.Bottom | AnchorStyles.Left };
-        var bAucun = new Button { Text = "Tout d\u00e9cocher", Left = 130, Top = 470, Width = 110, Height = 30, Anchor = AnchorStyles.Bottom | AnchorStyles.Left };
-        var bOk = new Button { Text = "Exporter...", Left = 308, Top = 470, Width = 120, Height = 30, Anchor = AnchorStyles.Bottom | AnchorStyles.Right };
-        var bAn = new Button { Text = "Annuler", Left = 438, Top = 470, Width = 90, Height = 30, Anchor = AnchorStyles.Bottom | AnchorStyles.Right };
+        var bTous = new Button { Text = Textes.T("Tout cocher"), Left = 12, Top = 470, Width = 100, Height = 30, Anchor = AnchorStyles.Bottom | AnchorStyles.Left };
+        var bAucun = new Button { Text = Textes.T("Tout d\u00e9cocher"), Left = 120, Top = 470, Width = 110, Height = 30, Anchor = AnchorStyles.Bottom | AnchorStyles.Left };
+        var bOk = new Button { Text = Textes.T("Exporter..."), Left = 326, Top = 470, Width = 102, Height = 30, Anchor = AnchorStyles.Bottom | AnchorStyles.Right };
+        var bAn = new Button { Text = Textes.T("Annuler"), Left = 238, Top = 470, Width = 80, Height = 30, Anchor = AnchorStyles.Bottom | AnchorStyles.Right };
 
         bTous.Click += (s, e) => { for (int i = 0; i < liste.Items.Count; i++) liste.SetItemChecked(i, true); };
         bAucun.Click += (s, e) => { for (int i = 0; i < liste.Items.Count; i++) liste.SetItemChecked(i, false); };
@@ -300,7 +300,7 @@ public class ExportThemesForm : Form
         {
             if (liste.CheckedIndices.Count == 0)
             {
-                MessageBox.Show(this, "Cochez au moins un th\u00e8me \u00e0 exporter.", "Exporter",
+                MessageBox.Show(this, Textes.T("Cochez au moins un th\u00e8me \u00e0 exporter."), Textes.T("Exporter"),
                                 MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
@@ -308,8 +308,8 @@ public class ExportThemesForm : Form
             foreach (int i in liste.CheckedIndices) selection.Add(tous[i]);
             using (var dlg = new SaveFileDialog
             {
-                Title = "Exporter les th\u00e8mes",
-                Filter = "Fichier CSV (Excel) (*.csv)|*.csv|Fichier JSON (*.json)|*.json",
+                Title = Textes.T("Exporter les th\u00e8mes"),
+                Filter = Textes.T("Fichier CSV (Excel) (*.csv)|*.csv|Fichier JSON (*.json)|*.json"),
                 FileName = "themes-" + DateTime.Now.ToString("yyyy-MM-dd") + ".csv"
             })
             {
@@ -321,15 +321,15 @@ public class ExportThemesForm : Form
                         : EchangeThemes.VersCsv(selection);
                     // BOM pour que Excel reconnaisse l'UTF-8 (accents corrects)
                     File.WriteAllText(dlg.FileName, contenu, new UTF8Encoding(true));
-                    MessageBox.Show(this, selection.Count + " th\u00e8me(s) export\u00e9(s) dans\r\n" + dlg.FileName,
-                                    "Exporter", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(this, string.Format(Textes.T("{0} th\u00e8me(s) export\u00e9(s) dans\r\n{1}"), selection.Count, dlg.FileName),
+                                    Textes.T("Exporter"), MessageBoxButtons.OK, MessageBoxIcon.Information);
                     DialogResult = DialogResult.OK;
                     Close();
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(this, "Erreur lors de l'\u00e9criture du fichier :\r\n" + ex.Message,
-                                    "Exporter", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show(this, Textes.T("Erreur lors de l'\u00e9criture du fichier :\r\n") + ex.Message,
+                                    Textes.T("Exporter"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
         };
@@ -357,14 +357,14 @@ public class ImportThemesForm : Form
 
     public ImportThemesForm()
     {
-        Text = "Importer des th\u00e8mes";
+        Text = Textes.T("Importer des th\u00e8mes");
         ClientSize = new Size(440, 520);
         StartPosition = FormStartPosition.CenterParent;
         MaximizeBox = false;
         MinimizeBox = false;
         FormBorderStyle = FormBorderStyle.FixedDialog;
 
-        var bFichier = new Button { Text = "Choisir un fichier...", Left = 12, Top = 12, Width = 180, Height = 30 };
+        var bFichier = new Button { Text = Textes.T("Choisir un fichier..."), Left = 12, Top = 12, Width = 180, Height = 30 };
         lInfo = new Label { Left = 202, Top = 20, Width = 226, Height = 20, AutoSize = true,
                             ForeColor = SystemColors.GrayText };
         liste = new CheckedListBox
@@ -373,9 +373,9 @@ public class ImportThemesForm : Form
             Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right,
             CheckOnClick = true, IntegralHeight = false
         };
-        var bOk = new Button { Text = "Importer", Left = 308, Top = 470, Width = 120, Height = 30,
+        var bOk = new Button { Text = Textes.T("Importer"), Left = 308, Top = 470, Width = 120, Height = 30,
                                Anchor = AnchorStyles.Bottom | AnchorStyles.Right, Enabled = false };
-        var bAn = new Button { Text = "Annuler", Left = 438, Top = 470, Width = 90, Height = 30,
+        var bAn = new Button { Text = Textes.T("Annuler"), Left = 220, Top = 470, Width = 80, Height = 30,
                                Anchor = AnchorStyles.Bottom | AnchorStyles.Right };
 
         bFichier.Click += (s, e) => ChargeFichier();
@@ -397,14 +397,14 @@ public class ImportThemesForm : Form
     {
         using (var dlg = new OpenFileDialog
         {
-            Title = "Importer des th\u00e8mes",
-            Filter = "Fichiers d'\u00e9change (*.csv;*.json)|*.csv;*.json|Fichier CSV (Excel) (*.csv)|*.csv|Fichier JSON (*.json)|*.json"
+            Title = Textes.T("Importer des th\u00e8mes"),
+            Filter = Textes.T("Fichiers d'\u00e9change (*.csv;*.json)|*.csv;*.json|Fichier CSV (Excel) (*.csv)|*.csv|Fichier JSON (*.json)|*.json")
         })
         {
             if (dlg.ShowDialog(this) != DialogResult.OK) return;
             if (liste.Items.Count > 0 && MessageBox.Show(
-                    this, "Un fichier est d\u00e9j\u00e0 charg\u00e9 : la nouvelle lecture le remplacera. Continuer ?",
-                    "Importer", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+                    this, Textes.T("Un fichier est d\u00e9j\u00e0 charg\u00e9 : la nouvelle lecture le remplacera. Continuer ?"),
+                    Textes.T("Importer"), MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
                 return;
             try
             {
@@ -414,15 +414,15 @@ public class ImportThemesForm : Form
             {
                 lues = new List<Theme>();
                 ignoreesLues = 0;
-                MessageBox.Show(this, "Lecture impossible :\r\n" + ex.Message, "Importer",
+                MessageBox.Show(this, Textes.T("Lecture impossible :\r\n") + ex.Message, Textes.T("Importer"),
                                 MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             liste.Items.Clear();
             foreach (var t in lues) liste.Items.Add(t.Nom, true);
-            lInfo.Text = lues.Count + " th\u00e8me(s) lu(s)" +
-                (ignoreesLues > 0 ? ", " + ignoreesLues + " ligne(s) ignor\u00e9e(s)" : "");
+            lInfo.Text = string.Format(Textes.T("{0} th\u00e8me(s) lu(s)"), lues.Count) +
+                (ignoreesLues > 0 ? ", " + string.Format(Textes.T("{0} ligne(s) ignor\u00e9e(s)"), ignoreesLues) : "");
             foreach (Control c in Controls)
-                if (c is Button b && b.Text == "Importer") b.Enabled = lues.Count > 0;
+                if (c is Button b && b.Text == Textes.T("Importer")) b.Enabled = lues.Count > 0;
         }
     }
 
@@ -430,7 +430,7 @@ public class ImportThemesForm : Form
     {
         if (liste.CheckedIndices.Count == 0)
         {
-            MessageBox.Show(this, "Cochez au moins un th\u00e8me \u00e0 importer.", "Importer",
+            MessageBox.Show(this, Textes.T("Cochez au moins un th\u00e8me \u00e0 importer."), Textes.T("Importer"),
                             MessageBoxButtons.OK, MessageBoxIcon.Information);
             return false;
         }
@@ -443,11 +443,11 @@ public class ImportThemesForm : Form
             if (existe)
             {
                 var rep = MessageBox.Show(this,
-                    "Un th\u00e8me nomm\u00e9 \u00ab " + t.Nom + " \u00bb existe d\u00e9j\u00e0 dans la base.\r\n\r\n" +
-                    "Oui \u2013 remplacer l'ancien par celui du fichier\r\n" +
-                    "Non \u2013 garder les deux (ajout sous un nouveau nom)\r\n" +
-                    "Annuler \u2013 ignorer ce th\u00e8me",
-                    "Doublon", MessageBoxButtons.YesNoCancel,
+                    string.Format(Textes.T("Un th\u00e8me nomm\u00e9 \u00ab {0} \u00bb existe d\u00e9j\u00e0 dans la base.\r\n\r\n"), t.Nom) +
+                    Textes.T("Oui \u2013 remplacer l'ancien par celui du fichier\r\n") +
+                    Textes.T("Non \u2013 garder les deux (ajout sous un nouveau nom)\r\n") +
+                    Textes.T("Annuler \u2013 ignorer ce th\u00e8me"),
+                    Textes.T("Doublon"), MessageBoxButtons.YesNoCancel,
                     MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
                 if (rep == DialogResult.Cancel) { ignores++; continue; }
                 if (rep == DialogResult.No)
@@ -460,20 +460,19 @@ public class ImportThemesForm : Form
             else ajoutes++;
             if (!Db.EnregistreTheme(t))
             {
-                MessageBox.Show(this, "Erreur en enregistrant \u00ab " + t.Nom + " \u00bb :\r\n" + Db.Erreur,
-                                "Importer", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(this, string.Format(Textes.T("Erreur en enregistrant \u00ab {0} \u00bb :\r\n"), t.Nom) + Db.Erreur,
+                                Textes.T("Importer"), MessageBoxButtons.OK, MessageBoxIcon.Error);
                 ignores++;
             }
         }
         MessageBox.Show(this,
-            "Import termin\u00e9 :\r\n" +
-            "\u2022 " + ajoutes + " ajout\u00e9(s)\r\n" +
-            "\u2022 " + remplaces + " remplac\u00e9(s)\r\n" +
-            "\u2022 " + renommes + " gard\u00e9(s) sous un nouveau nom\r\n" +
-            "\u2022 " + ignores + " ignor\u00e9(s)" +
-            (ignoreesLues > 0 ? "\r\n\u2022 " + ignoreesLues +
-                " ligne(s) illisible(s) dans le fichier" : ""),
-            "Importer", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            Textes.T("Import termin\u00e9 :\r\n") +
+            "\u2022 " + string.Format(Textes.T("{0} ajout\u00e9(s)"), ajoutes) + "\r\n" +
+            "\u2022 " + string.Format(Textes.T("{0} remplac\u00e9(s)"), remplaces) + "\r\n" +
+            "\u2022 " + string.Format(Textes.T("{0} gard\u00e9(s) sous un nouveau nom"), renommes) + "\r\n" +
+            "\u2022 " + string.Format(Textes.T("{0} ignor\u00e9(s)"), ignores) +
+            (ignoreesLues > 0 ? "\r\n\u2022 " + string.Format(Textes.T("{0} ligne(s) illisible(s) dans le fichier"), ignoreesLues) : ""),
+            Textes.T("Importer"), MessageBoxButtons.OK, MessageBoxIcon.Information);
         return ajoutes + remplaces + renommes > 0;
     }
 

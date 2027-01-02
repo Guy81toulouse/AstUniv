@@ -32,15 +32,15 @@ public class RechercheLieu : Form
     public RechercheLieu()
     {
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        Text = "Rechercher un lieu en ligne (OpenStreetMap)";
+        Text = Textes.T("Rechercher un lieu en ligne (OpenStreetMap)");
         StartPosition = FormStartPosition.CenterParent;
         Font = new Font("Segoe UI", 9F);
         AutoScaleMode = AutoScaleMode.Dpi;
         ClientSize = new Size(530, 430);
 
-        var l = new Label { Text = "Nom du lieu (ville, pays) :", Left = 12, Top = 15, AutoSize = true };
+        var l = new Label { Text = Textes.T("Nom du lieu (ville, pays) :"), Left = 12, Top = 15, AutoSize = true };
         edRech = new TextBox { Left = 12, Top = 36, Width = 395 };
-        var bCherche = new Button { Text = "Rechercher", Left = 418, Top = 34, Width = 100, Height = 26 };
+        var bCherche = new Button { Text = Textes.T("Rechercher"), Left = 418, Top = 34, Width = 100, Height = 26 };
         bCherche.Click += (s, e) => _ = RechercheAsync();
         edRech.KeyDown += (s, e) =>
         {
@@ -57,7 +57,7 @@ public class RechercheLieu : Form
 
         bOk = new Button { Text = "OK", Left = 330, Top = 385, Width = 90, Height = 28, Enabled = false };
         bOk.Click += (s, e) => { if (ValideSelection()) DialogResult = DialogResult.OK; };
-        var bAnnule = new Button { Text = "Annuler", Left = 430, Top = 385, Width = 90, Height = 28 };
+        var bAnnule = new Button { Text = Textes.T("Annuler"), Left = 430, Top = 385, Width = 90, Height = 28 };
         bAnnule.Click += (s, e) => DialogResult = DialogResult.Cancel;
 
         Controls.AddRange(new Control[] { l, edRech, bCherche, lbRes, bOk, bAnnule });
@@ -71,12 +71,12 @@ public class RechercheLieu : Form
         lbRes.Items.Clear();
         res.Clear();
         bOk.Enabled = false;
-        lbRes.Items.Add("Recherche en cours...");
+        lbRes.Items.Add(Textes.T("Recherche en cours..."));
         try
         {
             string url = "https://nominatim.openstreetmap.org/search?q=" +
                          Uri.EscapeDataString(q) +
-                         "&format=jsonv2&limit=8&accept-language=fr&extratags=1";
+                         "&format=jsonv2&limit=8&accept-language=" + (Textes.Langue == "en" ? "en" : "fr") + "&extratags=1";
             using (var req = new HttpRequestMessage(HttpMethod.Get, url))
             {
                 // Nominatim exige un User-Agent identifiant l'application
@@ -93,13 +93,13 @@ public class RechercheLieu : Form
         {
             lbRes.Items.Clear();
             MessageBox.Show(this,
-                "Recherche impossible (connexion internet ?)\n\n" + ex.Message,
-                "Recherche en ligne");
+                Textes.T("Recherche impossible (connexion internet ?)\n\n") + ex.Message,
+                Textes.T("Recherche en ligne"));
             return;
         }
         lbRes.Items.Clear();
         foreach (var r in res) lbRes.Items.Add(r.affiche);
-        if (res.Count == 0) lbRes.Items.Add("Aucun resultat trouve.");
+        if (res.Count == 0) lbRes.Items.Add(Textes.T("Aucun resultat trouve."));
     }
 
     void Parse(string json)

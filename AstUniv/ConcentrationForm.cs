@@ -60,12 +60,6 @@ public class ConcentrationForm : Form
         ("Neptune", 8), ("Pluton", 9), ("Lilith moy.", -1), ("N\u0153ud nord", 11)
     };
 
-    static readonly string[] MoisCourt =
-    {
-        "janv.", "f\u00e9vr.", "mars", "avr.", "mai", "juin",
-        "juil.", "ao\u00fbt", "sept.", "oct.", "nov.", "d\u00e9c."
-    };
-
     double Position(int corps, int jr)
     {
         return positions.TryGetValue(corps, out var pos) && jr < pos.Length ? pos[jr] : -1000;
@@ -114,26 +108,26 @@ public class ConcentrationForm : Form
     public ConcentrationForm()
     {
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        Text = "Concentration plan\u00e9taire";
+        Text = Textes.T("Concentration plan\u00e9taire");
         StartPosition = FormStartPosition.CenterParent;
         Font = new Font("Segoe UI", 9F);
         AutoScaleMode = AutoScaleMode.Dpi;
         ClientSize = new Size(960, 520);
 
         // ligne 1 : annee de debut (courante par defaut) et duree
-        var lblAn = new Label { Text = "Ann\u00e9e de d\u00e9but :", AutoSize = true, Location = new Point(MG, 10) };
+        var lblAn = new Label { Text = Textes.T("Ann\u00e9e de d\u00e9but :"), AutoSize = true, Location = new Point(MG, 10) };
         numAnnee = new NumericUpDown { Minimum = 1600, Maximum = 2400, Value = DateTime.Now.Year, Width = 66, Location = new Point(MG + 100, 6) };
-        var lblDuree = new Label { Text = "Dur\u00e9e :", AutoSize = true, Location = new Point(MG + 176, 10) };
-        cmbDuree = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 66, Location = new Point(MG + 220, 6) };
-        foreach (int a in DureesAns) cmbDuree.Items.Add(a + " an" + (a > 1 ? "s" : ""));
+        var lblDuree = new Label { Text = Textes.T("Dur\u00e9e :"), AutoSize = true, Location = new Point(MG + 176, 10) };
+        cmbDuree = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 66, Location = new Point(MG + 236, 6) };
+        foreach (int a in DureesAns) cmbDuree.Items.Add(a + Textes.T(a > 1 ? " ans" : " an"));
         cmbDuree.SelectedIndex = 0;
-        var lblLissage = new Label { Text = "Lissage :", AutoSize = true, Location = new Point(MG + 296, 10) };
-        cmbLissage = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 74, Location = new Point(MG + 352, 6) };
-        string[] nomsLissage = { "Aucun", "7 jours", "15 jours", "30 jours" };
+        var lblLissage = new Label { Text = Textes.T("Lissage :"), AutoSize = true, Location = new Point(MG + 312, 10) };
+        cmbLissage = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 74, Location = new Point(MG + 372, 6) };
+        string[] nomsLissage = { Textes.T("Aucun"), Textes.T("7 jours"), Textes.T("15 jours"), Textes.T("30 jours") };
         foreach (string t in nomsLissage) cmbLissage.Items.Add(t);
         cmbLissage.SelectedIndex = 1;
         cmbLissage.SelectedIndexChanged += (s, e) => pan.Invalidate();
-        btnOk = new Button { Text = "Recalculer", Location = new Point(ClientSize.Width - MD - 96, 4), Size = new Size(96, 26), Anchor = AnchorStyles.Top | AnchorStyles.Right };
+        btnOk = new Button { Text = Textes.T("Recalculer"), Location = new Point(ClientSize.Width - MD - 96, 4), Size = new Size(96, 26), Anchor = AnchorStyles.Top | AnchorStyles.Right };
         btnOk.Click += (s, e) => Calcule();
         Controls.Add(lblAn);
         Controls.Add(numAnnee);
@@ -152,7 +146,7 @@ public class ConcentrationForm : Form
             WrapContents = true
         };
         foreach (var (nom, corps) in Corps)
-            AjouteCase(nom, corps, corps >= 4 || corps == -1 || corps == 11);   // lentes + Lilith + noeud par defaut : les rapides font trop osciller l'indice
+            AjouteCase(Textes.T(nom), corps, corps >= 4 || corps == -1 || corps == 11);   // lentes + Lilith + noeud par defaut : les rapides font trop osciller l'indice
         Controls.Add(flux);
 
         pan = new Panel
@@ -293,11 +287,11 @@ public class ConcentrationForm : Form
 
     List<HeaderLine> BuildHeader(Graphics gr, int width, out int headerHeight, out bool wideHeader)
     {
-        string title = "Concentration plan\u00e9taire \u2014 du " + debut.ToString("dd/MM/yyyy") +
-                       " au " + fin.ToString("dd/MM/yyyy");
-        const string label = "0 = dispers\u00e9 \u2014 100 = concentration maximale";
+        string title = string.Format(Textes.T("Concentration plan\u00e9taire \u2014 du {0} au {1}"),
+                       debut.ToString("dd/MM/yyyy"), fin.ToString("dd/MM/yyyy"));
+        string label = Textes.T("0 = dispers\u00e9 \u2014 100 = concentration maximale");
         const string formula = "I = 100 \u00d7 G / 360 ; A = 360\u00b0 \u2212 G";
-        const string defaultText = "D\u00e9faut : plan\u00e8tes lentes + Lilith + N\u0153ud nord (les rapides font beaucoup osciller l'indice)";
+        string defaultText = Textes.T("D\u00e9faut : plan\u00e8tes lentes + Lilith + N\u0153ud nord (les rapides font beaucoup osciller l'indice)");
         int plotW = width - MG - MD;
         int rightX = MG + plotW - 230;
         float titleWidth = gr.MeasureString(title, fTitre).Width;
@@ -347,7 +341,7 @@ public class ConcentrationForm : Form
         int plotW = w - MG - MD;
         if (plotW < 100)
         {
-            gr.DrawString("Fen\u00eatre trop petite", Font, Brushes.Gray, 10, 10);
+            gr.DrawString(Textes.T("Fen\u00eatre trop petite"), Font, Brushes.Gray, 10, 10);
             return;
         }
         var header = BuildHeader(gr, w, out int headerHeight, out bool wideHeader);
@@ -356,7 +350,7 @@ public class ConcentrationForm : Form
         int plotH = bas - haut;
         if (plotH < 40)
         {
-            gr.DrawString("Fen\u00eatre trop petite", Font, Brushes.Gray, 10, 10);
+            gr.DrawString(Textes.T("Fen\u00eatre trop petite"), Font, Brushes.Gray, 10, 10);
             return;
         }
         if (wideHeader)
@@ -391,8 +385,8 @@ public class ConcentrationForm : Form
             bool afficher = moisPx >= 20 || cur.Month == 1 || premier;
             if (afficher)
             {
-                string txt = moisPx >= 42 ? MoisCourt[cur.Month - 1] + " " + cur.ToString("yy")
-                           : moisPx >= 20 ? MoisCourt[cur.Month - 1]
+                string txt = moisPx >= 42 ? Textes.MoisCourtsPoint[cur.Month - 1] + " " + cur.ToString("yy")
+                           : moisPx >= 20 ? Textes.MoisCourtsPoint[cur.Month - 1]
                            : cur.Year.ToString();
                 int xm = x + Math.Max(6, (int)(moisPx / 2));
                 gr.DrawString(txt, fMois, Brushes.Black, xm - 20, ht - HB - 14);

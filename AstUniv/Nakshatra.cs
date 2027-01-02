@@ -136,17 +136,17 @@ public static class Nakshatras
         var l = new List<string>();
         int pada = (int)(dans / PadaDeg) + 1;
         int navamsa = (nak * 4 + pada - 1) % 12;
-        l.Add("  " + Calcul.GyoukarSkt[nak] + ", demeure n\u00b0" + (nak + 1)
-            + " sur 27, \u00e0 " + Frac(dans) + " \u00e0 l'int\u00e9rieur (demeure de 13\u00b020')");
-        l.Add("  pada " + pada + " sur 4 (3\u00b020' chacun) \u2014 signe du navamsa (D9) : "
-            + Calcul.NomsSignes[navamsa]);
-        l.Add("  seigneur plan\u00e9taire (Vimshottari) : " + Seigneurs[nak % 9]);
-        l.Add("  divinit\u00e9 : " + Devas[nak]);
-        l.Add("  symbole : " + Symboles[nak]);
+        l.Add(string.Format(Textes.T("  {0}, demeure n°{1} sur 27, à {2} à l'intérieur (demeure de 13°20')"),
+            Calcul.GyoukarSkt[nak], nak + 1, Frac(dans)));
+        l.Add(string.Format(Textes.T("  pada {0} sur 4 (3°20' chacun) — signe du navamsa (D9) : {1}"),
+            pada, Textes.T(Calcul.NomsSignes[navamsa])));
+        l.Add(Textes.T("  seigneur planétaire (Vimshottari) : ") + Textes.T(Seigneurs[nak % 9]));
+        l.Add(Textes.T("  divinité : ") + Textes.T(Devas[nak]));
+        l.Add(Textes.T("  symbole : ") + Textes.T(Symboles[nak]));
         l.Add("");
-        l.Add("INTERPR\u00c9TATION DE LA DEMEURE :");
+        l.Add(Textes.T("INTERPRÉTATION DE LA DEMEURE :"));
         l.Add("");
-        l.Add("  " + AvisInterpretation);
+        l.Add("  " + Textes.T(AvisInterpretation));
         return l;
     }
 
@@ -156,7 +156,7 @@ public static class Nakshatras
     public static List<string> Table27(bool[] occupees)
     {
         var lignes = new List<string>();
-        lignes.Add("LES 27 DEMEURES (celles du th\u00e8me sont marqu\u00e9es d'une \u00e9toile) :");
+        lignes.Add(Textes.T("LES 27 DEMEURES (celles du thème sont marquées d'une étoile) :"));
         lignes.Add("");
         for (int i = 0; i < 27; i++)
         {
@@ -164,14 +164,15 @@ public static class Nakshatras
             int sg = (int)(deb / 30);
             lignes.Add((occupees[i] ? "  *" : "   ")
                 + (i + 1).ToString("00") + "  " + Calcul.GyoukarSkt[i].PadRight(20)
-                + Frac(deb % 30) + " " + Calcul.NomsSignes[sg]
-                + "   " + Seigneurs[i % 9].PadRight(9) + Devas[i]);
-            lignes.Add("       gyoukar : " + Calcul.GyoukarTib[i] + " — symbole : " + Symboles[i]);
+                + Frac(deb % 30) + " " + Textes.T(Calcul.NomsSignes[sg])
+                + "   " + Textes.T(Seigneurs[i % 9]).PadRight(9) + Textes.T(Devas[i]));
+            lignes.Add(string.Format(Textes.T("       gyoukar : {0} — symbole : {1}"),
+                Calcul.GyoukarTib[i], Textes.T(Symboles[i])));
         }
         lignes.Add("");
-        lignes.Add("La 28e demeure Abhijit (au milieu d'Uttara Ashadha et Shravana)");
-        lignes.Add("n'est plus utilis\u00e9e pour les natifs ; la Lune parcourt une");
-        lignes.Add("demeure en environ un jour (p\u00e9riode 27,3 jours).");
+        lignes.Add(Textes.T("La 28e demeure Abhijit (au milieu d'Uttara Ashadha et Shravana)"));
+        lignes.Add(Textes.T("n'est plus utilisée pour les natifs ; la Lune parcourt une"));
+        lignes.Add(Textes.T("demeure en environ un jour (période 27,3 jours)."));
         return lignes;
     }
 
@@ -193,19 +194,19 @@ public static class Nakshatras
             {
                 var p = Position(SidLahiriDe(c, ex.Lon));
                 occupees[p.nak] = true;
-                pos.Add(("Noeud nord (Rahu)", "\u260a", p.nak, p.dans));
+                pos.Add((Textes.T("Noeud nord (Rahu)"), "☊", p.nak, p.dans));
             }
 
-        lignes.Add("DEMEURES LUNAIRES (NAKSHATRAS) — zodiaque sid\u00e9ral Lahiri");
+        lignes.Add(Textes.T("DEMEURES LUNAIRES (NAKSHATRAS) — zodiaque sidéral Lahiri"));
         lignes.Add("");
-        lignes.Add("Demeure occup\u00e9e par chaque plan\u00e8te :");
+        lignes.Add(Textes.T("Demeure occupée par chaque planète :"));
         lignes.Add("");
         foreach (var b in pos)
         {
             int pada = (int)(b.dans / PadaDeg) + 1;
-            lignes.Add("  " + b.glyphe + " " + b.nom.PadRight(22)
-                + Calcul.GyoukarSkt[b.nak] + ", pada " + pada
-                + "   (gyoukar tib\u00e9tain : " + Calcul.GyoukarTib[b.nak] + ")");
+            lignes.Add(string.Format(Textes.T("  {0} {1} {2}, pada {3}   (gyoukar tibétain : {4})"),
+                b.glyphe, Textes.T(b.nom).PadRight(22), Calcul.GyoukarSkt[b.nak], pada,
+                Calcul.GyoukarTib[b.nak]));
         }
         lignes.Add("");
 
@@ -214,28 +215,27 @@ public static class Nakshatras
         int padaL = (int)(dansL / PadaDeg) + 1;
         int navamsa = (nakL * 4 + padaL - 1) % 12;
         int seignL = nakL % 9;
-        lignes.Add("LA LUNE : " + Calcul.GyoukarSkt[nakL].ToUpperInvariant());
-        lignes.Add("  demeure n\u00b0" + (nakL + 1) + " sur 27, \u00e0 " + Frac(dansL)
-            + " \u00e0 l'int\u00e9rieur (demeure de 13\u00b020')");
-        lignes.Add("  gyoukar tib\u00e9tain : " + Calcul.GyoukarTib[nakL]);
-        lignes.Add("  pada " + padaL + " sur 4 (3\u00b020' chacun) — signe du navamsa (D9) : "
-            + Calcul.NomsSignes[navamsa]);
-        lignes.Add("  seigneur plan\u00e9taire (Vimshottari) : " + Seigneurs[seignL]);
-        lignes.Add("  divinit\u00e9 : " + Devas[nakL]);
-        lignes.Add("  symbole : " + Symboles[nakL]);
+        lignes.Add(Textes.T("LA LUNE : ") + Calcul.GyoukarSkt[nakL].ToUpperInvariant());
+        lignes.Add(string.Format(Textes.T("  demeure n°{0} sur 27, à {1} à l'intérieur (demeure de 13°20')"),
+            nakL + 1, Frac(dansL)));
+        lignes.Add(Textes.T("  gyoukar tibétain : ") + Calcul.GyoukarTib[nakL]);
+        lignes.Add(string.Format(Textes.T("  pada {0} sur 4 (3°20' chacun) — signe du navamsa (D9) : {1}"),
+            padaL, Textes.T(Calcul.NomsSignes[navamsa])));
+        lignes.Add(Textes.T("  seigneur planétaire (Vimshottari) : ") + Textes.T(Seigneurs[seignL]));
+        lignes.Add(Textes.T("  divinité : ") + Textes.T(Devas[nakL]));
+        lignes.Add(Textes.T("  symbole : ") + Textes.T(Symboles[nakL]));
         lignes.Add("");
-        lignes.Add("INTERPR\u00c9TATION DE LA DEMEURE DE LA LUNE :");
+        lignes.Add(Textes.T("INTERPRÉTATION DE LA DEMEURE DE LA LUNE :"));
         lignes.Add("");
-        lignes.Add("  " + AvisInterpretation);
+        lignes.Add("  " + Textes.T(AvisInterpretation));
         lignes.Add("");
 
         // periodes Vimshottari : la premiere mahadasha est celle du
         // seigneur de la demeure de la Lune ; elle avait deja cours a la
         // naissance (la Lune etait a "dansL" dans la demeure)
         var (an, mois, j, hh, mm) = DateDe(c.Tjd);
-        lignes.Add("P\u00c9RIODES VIMSHOTTARI DASHA (cycle de 120 ans, naissance le "
-            + j.ToString("00") + "/" + mois.ToString("00") + "/" + an + " \u00e0 "
-            + hh.ToString("00") + "h" + mm.ToString("00") + ") :");
+        lignes.Add(string.Format(Textes.T("PÉRIODES VIMSHOTTARI DASHA (cycle de 120 ans, naissance le {0:00}/{1:00}/{2} à {3:00}h{4:00}) :"),
+            j, mois, an, hh, mm));
         lignes.Add("");
         double t0 = c.Tjd - (dansL / Demeure) * Durees[seignL] * 365.25;
         double t = t0;
@@ -244,11 +244,10 @@ public static class Nakshatras
             int idx = (seignL + k) % 9;
             double fin = t + Durees[idx] * 365.25;
             var d1 = DateDe(t); var d2 = DateDe(fin);
-            string cours = (c.Tjd >= t && c.Tjd < fin) ? "  <— en cours \u00e0 la naissance" : "";
-            lignes.Add("  " + Seigneurs[idx].PadRight(9)
-                + d1.jour.ToString("00") + "/" + d1.mois.ToString("00") + "/" + d1.an
-                + "  \u00e0  " + d2.jour.ToString("00") + "/" + d2.mois.ToString("00") + "/" + d2.an
-                + "   (" + Durees[idx].ToString("0") + " ans)" + cours);
+            string cours = (c.Tjd >= t && c.Tjd < fin) ? Textes.T("  <— en cours à la naissance") : "";
+            lignes.Add(string.Format(Textes.T("  {0} {1:00}/{2:00}/{3}  à  {4:00}/{5:00}/{6}   ({7} ans){8}"),
+                Textes.T(Seigneurs[idx]).PadRight(9), d1.jour, d1.mois, d1.an,
+                d2.jour, d2.mois, d2.an, Durees[idx].ToString("0"), cours));
             t = fin;
         }
         lignes.Add("");
@@ -263,7 +262,7 @@ public static class Nakshatras
     {
         var lignes = new List<string>
         {
-            "NAKCHATRAS — DEMEURES LUNAIRES (référentiel sidéral Lahiri)",
+            Textes.T("NAKCHATRAS — DEMEURES LUNAIRES (référentiel sidéral Lahiri)"),
             ""
         };
 
@@ -271,10 +270,10 @@ public static class Nakshatras
         {
             var p = Position(SidLahiriDe(c, lon));
             int pada = (int)(p.dans / PadaDeg) + 1;
-            lignes.Add("  " + (glyphe + " " + nom).PadRight(26)
+            lignes.Add("  " + (glyphe + " " + Textes.T(nom)).PadRight(26)
                 + (p.nak + 1).ToString("00") + " "
                 + Calcul.GyoukarSkt[p.nak].PadRight(20)
-                + "pada " + pada + "  à " + Frac(p.dans));
+                + string.Format(Textes.T("pada {0}  à {1}"), pada, Frac(p.dans)));
         }
 
         for (int i = 0; i <= 9; i++)
@@ -286,7 +285,7 @@ public static class Nakshatras
                 Ajoute(ex.Nom, ex.Glyphe, ex.Lon);
 
         lignes.Add("");
-        lignes.Add("Demeure de 13°20' ; pada de 3°20'. Position indiquée dans la demeure.");
+        lignes.Add(Textes.T("Demeure de 13°20' ; pada de 3°20'. Position indiquée dans la demeure."));
         return lignes;
     }
 }

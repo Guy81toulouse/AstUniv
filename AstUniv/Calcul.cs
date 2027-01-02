@@ -187,7 +187,7 @@ public static class Calcul
         var morceaux = new List<string>();
         foreach (var p in ps)
             morceaux.Add(p.Debut == p.Fin ? p.Debut.ToString() : p.Debut + "-" + p.Fin);
-        return string.Join(", ", morceaux) + " (source : IANA tzdata)";
+        return string.Join(", ", morceaux) + Textes.T(" (source : IANA tzdata)");
     }
 
     public static Carte ThemeNatal(Theme th, Lieu lieu)
@@ -197,7 +197,7 @@ public static class Calcul
         if (!DateTime.TryParseExact(th.Date, "yyyy-MM-dd", CultureInfo.InvariantCulture,
                                     DateTimeStyles.None, out dt))
         {
-            c.Erreur = "Date invalide : " + th.Date;
+            c.Erreur = Textes.T("Date invalide : ") + th.Date;
             return c;
         }
         double hourUT = th.Heure * 24.0 - (th.Ete != 0 ? 1.0 : 0.0) - th.Meridien;
@@ -221,7 +221,7 @@ public static class Calcul
                 ret = SwissEph.CalcUt(tjd, i, SwissEph.SEFLG_MOSEPH | SwissEph.SEFLG_SPEED, xx, serr);
             if (ret < 0)
             {
-                c.Erreur = "Calcul de " + NomsPlanetes[i] + " impossible : " + serr.ToString();
+                c.Erreur = string.Format(Textes.T("Calcul de {0} impossible : {1}"), Textes.T(NomsPlanetes[i]), serr.ToString());
                 return c;
             }
             c.Lon[i] = xx[0];
@@ -239,7 +239,7 @@ public static class Calcul
         }
         if (r < 0)
         {
-            c.Erreur = "Calcul des maisons impossible.";
+            c.Erreur = Textes.T("Calcul des maisons impossible.");
             return c;
         }
         for (int i = 0; i <= 12; i++) c.Cusps[i] = cusp[i];
@@ -289,7 +289,7 @@ public static class Calcul
     public static string DateHeureUT(double tjd)
     {
         var d = new DateTime(1970, 1, 1).AddDays(tjd - 2440587.5);
-        return d.ToString("yyyy-MM-dd") + "  " + d.ToString("HH:mm") + " TU";
+        return d.ToString("yyyy-MM-dd") + "  " + d.ToString("HH:mm") + " " + Textes.T("TU");
     }
 
     // revolution solaire (retour du Soleil a sa position natale), portage
@@ -309,7 +309,7 @@ public static class Calcul
             ret = SwissEph.CalcUt(natale.Tjd, 0, SwissEph.SEFLG_MOSEPH | SwissEph.SEFLG_SPEED, xx, serr);
         if (ret < 0)
         {
-            c.Erreur = "Calcul du Soleil natal impossible : " + serr.ToString();
+            c.Erreur = string.Format(Textes.T("Calcul du Soleil natal impossible : {0}"), serr.ToString());
             return c;
         }
         double soleilNatal = xx[0];
@@ -329,7 +329,7 @@ public static class Calcul
                 ret = SwissEph.CalcUt(tjd, 0, SwissEph.SEFLG_MOSEPH | SwissEph.SEFLG_SPEED, xx, serr);
             if (ret < 0)
             {
-                c.Erreur = "Calcul du Soleil impossible : " + serr.ToString();
+                c.Erreur = string.Format(Textes.T("Calcul du Soleil impossible : {0}"), serr.ToString());
                 return c;
             }
             double diff = xx[0] - soleilNatal;
@@ -356,7 +356,7 @@ public static class Calcul
                 ret = SwissEph.CalcUt(tjd, i, SwissEph.SEFLG_MOSEPH | SwissEph.SEFLG_SPEED, xx, serr);
             if (ret < 0)
             {
-                c.Erreur = "Calcul de " + NomsPlanetes[i] + " impossible : " + serr.ToString();
+                c.Erreur = string.Format(Textes.T("Calcul de {0} impossible : {1}"), Textes.T(NomsPlanetes[i]), serr.ToString());
                 return c;
             }
             c.Lon[i] = xx[0];
@@ -367,7 +367,7 @@ public static class Calcul
         var ascmc = new double[10];
         if (SwissEph.Houses(tjd, lieu.Latitude, lieu.Longitude, (int)Prefs.DomCode, cusp, ascmc) < 0)
         {
-            c.Erreur = "Calcul des maisons impossible.";
+            c.Erreur = Textes.T("Calcul des maisons impossible.");
             return c;
         }
         for (int i = 0; i <= 12; i++) c.Cusps[i] = cusp[i];
@@ -497,16 +497,16 @@ public static class Calcul
     {
         var pts = new List<(string nom, string glyphe, double lon)>();
         for (int i = 0; i <= 9; i++)
-            pts.Add((NomsPlanetes[i], GlyphesPlanetes[i], Norme360(c.Lon[i])));
+            pts.Add((Textes.T(NomsPlanetes[i]), GlyphesPlanetes[i], Norme360(c.Lon[i])));
         foreach (var ex in c.Extra)
         {
             if (ex.Genre == 0 && ex.Nom.Contains("nord"))
-                pts.Add(("Noeud nord", "\u260a", Norme360(ex.Lon)));
+                pts.Add((Textes.T("Noeud nord"), "\u260a", Norme360(ex.Lon)));
             if (ex.Genre == 1)
-                pts.Add((ex.Nom, ex.Glyphe, Norme360(ex.Lon)));
+                pts.Add((Textes.T(ex.Nom), ex.Glyphe, Norme360(ex.Lon)));
         }
-        pts.Add(("Ascendant", "AC", Norme360(c.Asc)));
-        pts.Add(("Milieu du ciel", "MC", Norme360(c.Mc)));
+        pts.Add((Textes.T("Ascendant"), "AC", Norme360(c.Asc)));
+        pts.Add((Textes.T("Milieu du ciel"), "MC", Norme360(c.Mc)));
         return pts;
     }
 
@@ -532,32 +532,32 @@ public static class Calcul
                     trouv.Add((o, "  " + (A.nom + " " + A.glyphe).PadRight(24)
                                  + GlyphesAspects[k] + "  "
                                  + (B.glyphe + " " + B.nom).PadRight(24)
-                                 + "(orbe " + o.ToString("0.0") + "\u00b0)"));
+                                 + "(" + Textes.T("orbe") + " " + o.ToString("0.0") + "\u00b0)"));
                 }
             }
         trouv.Sort((x, y) => x.orb.CompareTo(y.orb));
         var lignes = new List<string>
         {
-            "SYNASTRIE — aspects entre les deux themes",
+            Textes.T("SYNASTRIE — aspects entre les deux themes"),
             "",
-            "Les aspects sont classes du plus precis au plus large ;",
-            "orbes identiques aux transits annuels :",
-            "  conjonction 10\u00b0, sextile 4\u00b0, carre 5\u00b0, trigone 6\u00b0, opposition 8\u00b0",
+            Textes.T("Les aspects sont classes du plus precis au plus large ;"),
+            Textes.T("orbes identiques aux transits annuels :"),
+            Textes.T("  conjonction 10\u00b0, sextile 4\u00b0, carre 5\u00b0, trigone 6\u00b0, opposition 8\u00b0"),
             "",
-            "Les points de gauche appartiennent au premier theme,",
-            "ceux de droite au second.",
+            Textes.T("Les points de gauche appartiennent au premier theme,"),
+            Textes.T("ceux de droite au second."),
             ""
         };
         foreach (var t in trouv)
             lignes.Add(t.ligne);
         lignes.Add("");
-        lignes.Add(trouv.Count + " aspect(s) trouv\u00e9(s).");
+        lignes.Add(string.Format(Textes.T("{0} aspect(s) trouv\u00e9(s)."), trouv.Count));
         return lignes;
     }
 
     public static Carte RevolutionLunaire(Carte natale, Lieu lieu, int annee, int mois)
     {
-        var vide = new Carte { Ok = false, Erreur = "R\u00e9volution lunaire impossible : theme invalide" };
+        var vide = new Carte { Ok = false, Erreur = Textes.T("R\u00e9volution lunaire impossible : theme invalide") };
         if (natale == null || !natale.Ok) return vide;
         double l0 = Norme360(natale.Lon[1]);
         double t = SwissEph.Julday(annee, mois, 1, 0.0);
@@ -572,7 +572,7 @@ public static class Calcul
                 if (ret < 0)
                     ret = SwissEph.CalcUt(t, 1, SwissEph.SEFLG_MOSEPH | SwissEph.SEFLG_SPEED, xx, serr);
                 if (ret < 0)
-                    return new Carte { Ok = false, Erreur = "Calcul de la Lune impossible : " + serr.ToString() };
+                    return new Carte { Ok = false, Erreur = string.Format(Textes.T("Calcul de la Lune impossible : {0}"), serr.ToString()) };
                 double d = l0 - Norme360(xx[0]);
                 while (d > 180) d -= 360;
                 while (d < -180) d += 360;
@@ -600,11 +600,12 @@ public static class Calcul
     // aspect), sympathie avec un secteur (signe de cuspide de son
     // element, +1).
 
-    // maitres de chaque signe (planetes 0..9 ; -1 = aucun) = sm[] du BCB5
+    // maitres de chaque signe (planetes 0..9 ; -1 = aucun), ordre (diurne, nocturne) = logique Guy
+    // ensembles inchanges -> scores de la Signature planetaire strictement identiques
     static readonly int[][] MaitriseSigne =
     {
-        new[] { 4, 9 }, new[] { 3, -1 }, new[] { 2, -1 }, new[] { 1, -1 },
-        new[] { 0, -1 }, new[] { 2, -1 }, new[] { 3, -1 }, new[] { 9, 4 },
+        new[] { 9, 4 }, new[] { -1, 3 }, new[] { -1, 2 }, new[] { -1, 1 },
+        new[] { 0, -1 }, new[] { 2, -1 }, new[] { 3, -1 }, new[] { 4, 9 },
         new[] { 5, 8 }, new[] { 6, 7 }, new[] { 7, 6 }, new[] { 8, 5 }
     };
 
@@ -775,9 +776,9 @@ public static class Calcul
         // resultat trie par score decroissant
         var ordre = Enumerable.Range(0, nb).OrderByDescending(j => plan[j]).ToList();
         foreach (int j in ordre)
-            res.Add(string.Format("{0,3}  {1} {2}", plan[j], glyphes[j], noms[j]));
+            res.Add(string.Format("{0,3}  {1} {2}", plan[j], glyphes[j], Textes.T(noms[j])));
         res.Add("");
-        res.Add(string.Format("Feu : {0}   Terre : {1}   Air : {2}   Eau : {3}",
+        res.Add(string.Format(Textes.T("Feu : {0}   Terre : {1}   Air : {2}   Eau : {3}"),
                               pps[0] + pps[4] + pps[8], pps[1] + pps[5] + pps[9],
                               pps[2] + pps[6] + pps[10], pps[3] + pps[7] + pps[11]));
         return res;
@@ -1257,35 +1258,28 @@ public static class Calcul
         int atH = anH - 4, atF = anF - 4;
         int anH12 = ((atH % 12) + 12) % 12, anF12 = ((atF % 12) + 12) % 12;
         int elH = (((atH % 10) + 10) % 10) / 2, elF = (((atF % 10) + 10) % 10) / 2;
-        res.Add(nomH + " : " + ElementsTib[elH] + " " + AnimauxTib[anH12] +
-                " (annee tibetaine " + anH + ")");
-        res.Add(nomF + " : " + ElementsTib[elF] + " " + AnimauxTib[anF12] +
-                " (annee tibetaine " + anF + ")");
+        res.Add(string.Format(Textes.T("{0} : {1} {2} (annee tibetaine {3})"), nomH, Textes.T(ElementsTib[elH]), Textes.T(AnimauxTib[anH12]), anH));
+        res.Add(string.Format(Textes.T("{0} : {1} {2} (annee tibetaine {3})"), nomF, Textes.T(ElementsTib[elF]), Textes.T(AnimauxTib[anF12]), anF));
         res.Add("");
         int rEl = RelationElements(elH, elF);
-        res.Add("Elements : l'element de " + nomF + " est " + RelationsCinqForces[rEl] +
-                " de celui de " + nomH + " ; " + nomH + " par rapport a " + nomF +
-                " : " + RelationsCinqForces[RelationElements(elF, elH)]);
+        res.Add(string.Format(Textes.T("Elements : l'element de {0} est {1} de celui de {2} ; {2} par rapport a {0} : {3}"),
+                nomF, Textes.T(RelationsCinqForces[rEl]), nomH, Textes.T(RelationsCinqForces[RelationElements(elF, elH)])));
         int da = ((anF12 - anH12) % 12 + 12) % 12;
-        string relAn = da == 0 ? "meme animal"
-                     : (da == 4 || da == 8) ? "triade harmonieuse"
-                     : da == 6 ? "opposition (desaccord)" : "neutre";
-        res.Add("Animaux : " + relAn);
+        string relAn = da == 0 ? Textes.T("meme animal")
+                     : (da == 4 || da == 8) ? Textes.T("triade harmonieuse")
+                     : da == 6 ? Textes.T("opposition (desaccord)") : Textes.T("neutre");
+        res.Add(Textes.T("Animaux : ") + relAn);
         res.Add("");
         var fH = CinqForces(anH); var fF = CinqForces(anF);
         int rS = RelationElements(fH.sok, fF.sok);
         int rG = RelationElements(fH.lungta, fF.lungta);
         int rL = RelationElements(fF.lus, fH.lus);
         int rW = RelationElements(fF.wang, fH.wang);
-        res.Add("Cinq forces (relation de l'element de l'autre au sien) :");
-        res.Add("  Sok (homme " + ElementsTib[fH.sok] + " / femme " + ElementsTib[fF.sok] +
-                ") : " + RelationsCinqForces[rS]);
-        res.Add("  Lungta (homme " + ElementsTib[fH.lungta] + " / femme " +
-                ElementsTib[fF.lungta] + ") : " + RelationsCinqForces[rG]);
-        res.Add("  Lus (femme " + ElementsTib[fF.lus] + " / homme " + ElementsTib[fH.lus] +
-                ") : " + RelationsCinqForces[rL]);
-        res.Add("  Wangtang (femme " + ElementsTib[fF.wang] + " / homme " +
-                ElementsTib[fH.wang] + ") : " + RelationsCinqForces[rW]);
+        res.Add(Textes.T("Cinq forces (relation de l'element de l'autre au sien) :"));
+        res.Add(string.Format(Textes.T("  Sok (homme {0} / femme {1}) : {2}"), Textes.T(ElementsTib[fH.sok]), Textes.T(ElementsTib[fF.sok]), Textes.T(RelationsCinqForces[rS])));
+        res.Add(string.Format(Textes.T("  Lungta (homme {0} / femme {1}) : {2}"), Textes.T(ElementsTib[fH.lungta]), Textes.T(ElementsTib[fF.lungta]), Textes.T(RelationsCinqForces[rG])));
+        res.Add(string.Format(Textes.T("  Lus (femme {0} / homme {1}) : {2}"), Textes.T(ElementsTib[fF.lus]), Textes.T(ElementsTib[fH.lus]), Textes.T(RelationsCinqForces[rL])));
+        res.Add(string.Format(Textes.T("  Wangtang (femme {0} / homme {1}) : {2}"), Textes.T(ElementsTib[fF.wang]), Textes.T(ElementsTib[fH.wang]), Textes.T(RelationsCinqForces[rW])));
         res.Add("");
         int fav = 0, def = 0;
         foreach (int r in new int[] { rS, rG, rL, rW })
@@ -1293,10 +1287,9 @@ public static class Calcul
             if (r == 4 || r == 2) fav++;
             else if (r == 3 || r == 1) def++;
         }
-        res.Add("Bilan : " + fav + " relation(s) favorable(s) (mere, ami), " +
-                def + " defavorable(s) (ennemi, fils).");
-        res.Add("Interpretation de l'union non incluse dans la version open source " +
-                "(remplacement traditionnel ou texte personnel en preparation).");
+        res.Add(string.Format(Textes.T("Bilan : {0} relation(s) favorable(s) (mere, ami), {1} defavorable(s) (ennemi, fils)."), fav, def));
+        res.Add(Textes.T("Interpretation de l'union non incluse dans la version open source ") +
+                Textes.T("(remplacement traditionnel ou texte personnel en preparation)."));
         return res;
     }
 
@@ -1380,13 +1373,13 @@ public static class Calcul
         // corps diriges : 10 planetes + noeud nord (pas d'asteroides,
         // d'etoiles ni de noeud sud)
         var corps = new List<(string nom, string glyphe, double lon)>();
-        for (int i = 0; i <= 9; i++) corps.Add((NomsPlanetes[i], GlyphesPlanetes[i], Norme360(c.Lon[i])));
+        for (int i = 0; i <= 9; i++) corps.Add((Textes.T(NomsPlanetes[i]), GlyphesPlanetes[i], Norme360(c.Lon[i])));
         foreach (var ex in c.Extra)
         {
             if (ex.Genre == 0 && ex.Nom.Contains("nord"))
-                corps.Add((ex.Nom, "\u260a", Norme360(ex.Lon)));
+                corps.Add((Textes.T(ex.Nom), "\u260a", Norme360(ex.Lon)));
             if (ex.Genre == 1 && Prefs.Lilith > 0)
-                corps.Add((ex.Nom, "\u26b8", Norme360(ex.Lon)));
+                corps.Add((Textes.T(ex.Nom), "\u26b8", Norme360(ex.Lon)));
         }
 
         // cibles : les memes + ASC et MC
@@ -1430,9 +1423,9 @@ public static class Calcul
                         if (a < ageDebut) continue;
                         if (a < 1) continue;    // age 0 = theme natal : exclu
                         int annee = anNaissance + (int)Math.Floor(a);
-                        string libelle = a < 2 ? "1 an" : string.Format("{0:0} ans", Math.Floor(a));
+                        string libelle = a < 2 ? Textes.T("1 an") : string.Format(Textes.T("{0:0} ans"), Math.Floor(a));
                         evenements.Add((a, string.Format("{0} \u2014 {1} : {2} {3} {4}  ({5} {6} {7})",
-                            libelle, annee, corps[i].nom, nomsAsp[k], cibles[j].nom,
+                            libelle, annee, corps[i].nom, Textes.T(nomsAsp[k]), cibles[j].nom,
                             corps[i].glyphe, GlyphesAspects[k], cibles[j].glyphe)));
                     }
                 }
@@ -1460,13 +1453,13 @@ public static class Calcul
         // cibles natales : 10 planetes + noeud nord + ASC + MC (pas
         // d'asteroides, d'etoiles ni de noeud sud)
         var cibles = new List<(string nom, string glyphe, double lon)>();
-        for (int i = 0; i <= 9; i++) cibles.Add((NomsPlanetes[i], GlyphesPlanetes[i], Norme360(c.Lon[i])));
+        for (int i = 0; i <= 9; i++) cibles.Add((Textes.T(NomsPlanetes[i]), GlyphesPlanetes[i], Norme360(c.Lon[i])));
         foreach (var ex in c.Extra)
         {
             if (ex.Genre == 0 && ex.Nom.Contains("nord"))
-                cibles.Add((ex.Nom, "\u260a", Norme360(ex.Lon)));
+                cibles.Add((Textes.T(ex.Nom), "\u260a", Norme360(ex.Lon)));
             if (ex.Genre == 1 && Prefs.Lilith > 0)
-                cibles.Add((ex.Nom, "\u26b8", Norme360(ex.Lon)));
+                cibles.Add((Textes.T(ex.Nom), "\u26b8", Norme360(ex.Lon)));
         }
         cibles.Add(("ASC", "AC", Norme360(c.Asc)));
         cibles.Add(("MC", "MC", Norme360(c.Mc)));
@@ -1517,9 +1510,9 @@ public static class Calcul
                                                    : annee + delta / vit;
                             if (age < ageDebut || age > ageFin) continue;
                             int an = anNaissance + (int)Math.Floor(age);
-                            string libelle = age < 2 ? "1 an" : string.Format("{0:0} ans", Math.Floor(age));
+                            string libelle = age < 2 ? Textes.T("1 an") : string.Format(Textes.T("{0:0} ans"), Math.Floor(age));
                             evenements.Add((age, string.Format("{0} \u2014 {1} : {2} {3} {4}  ({5} {6} {7})",
-                                libelle, an, NomsPlanetes[j], nomsAsp[k], cibles[x].nom,
+                                libelle, an, Textes.T(NomsPlanetes[j]), Textes.T(nomsAsp[k]), cibles[x].nom,
                                 GlyphesPlanetes[j], GlyphesAspects[k], cibles[x].glyphe)));
                         }
                     }
@@ -1583,7 +1576,7 @@ public static class Calcul
         var latD = new List<double>();      // degres
         for (int i = 0; i <= 9; i++)
         {
-            noms.Add(NomsPlanetes[i]); glyD.Add(GlyphesPlanetes[i]);
+            noms.Add(Textes.T(NomsPlanetes[i])); glyD.Add(GlyphesPlanetes[i]);
             lonD.Add(lonPl[i]); latD.Add(latPl[i]);
         }
         if (Prefs.Noeuds != 0)
@@ -1594,7 +1587,7 @@ public static class Calcul
                     SwissEph.SetSidMode(Prefs.Zodiaque == 2 ? SwissEph.SE_SIDM_FAGAN_BRADLEY
                                                             : SwissEph.SE_SIDM_LAHIRI);
                     double ay = Prefs.Zodiaque > 0 ? SwissEph.AyanamsaUt(c.Tjd) : 0;
-                    noms.Add(ex.Nom); glyD.Add("\u260a");
+                    noms.Add(Textes.T(ex.Nom)); glyD.Add("\u260a");
                     lonD.Add(Norme360(ex.Lon + ay)); latD.Add(0);
                     break;
                 }
@@ -1607,7 +1600,7 @@ public static class Calcul
                     SwissEph.SetSidMode(Prefs.Zodiaque == 2 ? SwissEph.SE_SIDM_FAGAN_BRADLEY
                                                             : SwissEph.SE_SIDM_LAHIRI);
                     double ayL = Prefs.Zodiaque > 0 ? SwissEph.AyanamsaUt(c.Tjd) : 0;
-                    noms.Add(ex.Nom); glyD.Add("\u26b8");
+                    noms.Add(Textes.T(ex.Nom)); glyD.Add("\u26b8");
                     lonD.Add(Norme360(ex.Lon + ayL)); latD.Add(0);
                     break;
                 }
@@ -1661,9 +1654,9 @@ public static class Calcul
                     if (arc < 1) continue;              // age 0 = theme natal : exclu
                     if (arc < ageDebut || arc > ageFin) continue;
                     int an = anNaissance + (int)Math.Floor(arc);
-                    string libelle = arc < 2 ? "1 an" : string.Format("{0:0} ans", Math.Floor(arc));
+                    string libelle = arc < 2 ? Textes.T("1 an") : string.Format(Textes.T("{0:0} ans"), Math.Floor(arc));
                     evenements.Add((arc, string.Format("{0} \u2014 {1} : {2} {3} {4}  ({5} {6} {7})",
-                        libelle, an, noms[i], nomsAsp[k], noms[j],
+                        libelle, an, noms[i], Textes.T(nomsAsp[k]), noms[j],
                         glyD[i], GlyphesAspects[k], glyD[j])));
                 }
             }
@@ -1727,9 +1720,9 @@ public static class Calcul
                 else if (ret > -2) derErreur = serr.ToString().Trim();
             }
             if (nbAst == 0)
-                c.Notes.Add("Chiron et astéroïdes : calcul impossible" +
+                c.Notes.Add(Textes.T("Chiron et astéroïdes : calcul impossible") +
                             (derErreur != "" ? " (" + derErreur + ")" : "") +
-                            ". Vérifiez que le payload local n'a pas été modifié après le démarrage.");
+                            Textes.T(". Vérifiez que le payload local n'a pas été modifié après le démarrage."));
         }
 
         if (Prefs.Etoiles)
@@ -1749,12 +1742,12 @@ public static class Calcul
                 }
                 else if (ret > -2) derErreur = serr.ToString().Trim();
                 else if (SwissEph.Charge() && !SwissEph.FixStarDisponible())
-                    derErreur = "fonction swe_fixstar absente de la Swiss Ephemeris (swedll64.dll)";
+                    derErreur = Textes.T("fonction swe_fixstar absente de la Swiss Ephemeris (swedll64.dll)");
             }
             if (nbEtoiles == 0)
-                c.Notes.Add("Étoiles fixes : aucune trouvée" +
+                c.Notes.Add(Textes.T("Étoiles fixes : aucune trouvée") +
                             (derErreur != "" ? " (" + derErreur + ")" : "") +
-                            ". Vérifiez que le payload local n'a pas été modifié après le démarrage.");
+                            Textes.T(". Vérifiez que le payload local n'a pas été modifié après le démarrage."));
         }
     }
 
@@ -1991,11 +1984,11 @@ public static class Calcul
         var noms = new List<string>();
         var glyphes = new List<string>();
         for (int i = 0; i <= 9; i++)
-        { idx.Add(i); noms.Add(NomsPlanetes[i]); glyphes.Add(GlyphesPlanetes[i]); }
+        { idx.Add(i); noms.Add(Textes.T(NomsPlanetes[i])); glyphes.Add(GlyphesPlanetes[i]); }
         if (Prefs.Lilith > 0)
         {
             idx.Add(Prefs.Lilith == 1 ? SwissEph.SE_MEAN_APOG : SwissEph.SE_OSCU_APOG);
-            noms.Add(Prefs.Lilith == 1 ? "Lilith moyenne" : "Lilith vraie");
+            noms.Add(Textes.T(Prefs.Lilith == 1 ? "Lilith moyenne" : "Lilith vraie"));
             glyphes.Add("\u26b8");
         }
         int nb = idx.Count;
@@ -2043,7 +2036,7 @@ public static class Calcul
                             double frac = ec0 / (ec0 - ec);          // 0..1 entre jr-1 et jr
                             DateTime ex = debut.AddDays(jr - 1 + frac);
                             DateTime loc = ex.AddHours(meridien + (ete != 0 ? 1.0 : 0.0));
-                            evts.Add((loc, string.Format("{0:dd/MM/yyyy} \u00e0 {0:HH'h'mm}   {1} {2} {3}",
+                            evts.Add((loc, string.Format(Textes.T("{0:dd/MM/yyyy} \u00e0 {0:HH'h'mm}   {1} {2} {3}"),
                                 loc, glyphes[b1] + " " + noms[b1], TransSym[k],
                                 glyphes[b2] + " " + noms[b2])));
                         }
@@ -2068,7 +2061,7 @@ public static class Calcul
         var glyphes = new List<string>();
         var lons = new List<double>();
         for (int i = 0; i <= 9; i++)
-        { noms.Add(NomsPlanetes[i]); glyphes.Add(GlyphesPlanetes[i]); lons.Add(Norme360(c.Lon[i])); }
+        { noms.Add(Textes.T(NomsPlanetes[i])); glyphes.Add(GlyphesPlanetes[i]); lons.Add(Norme360(c.Lon[i])); }
         noms.Add("ASC"); glyphes.Add("AC"); lons.Add(Norme360(c.Asc));
         noms.Add("MC"); glyphes.Add("MC"); lons.Add(Norme360(c.Mc));
         int n = noms.Count;
@@ -2099,7 +2092,7 @@ public static class Calcul
                     if (e > 180) e -= 360;
                     if (Math.Abs(e) <= orbOcc)
                     {
-                        occ = "  < occupé par " + glyphes[k] + " " + noms[k] +
+                        occ = Textes.T("  < occupé par ") + glyphes[k] + " " + noms[k] +
                               " (" + EcartStr(e) + ")";
                         occupes++;
                         break;
@@ -2107,13 +2100,12 @@ public static class Calcul
                 }
                 string paire = (glyphes[i] + " " + noms[i] + " / " +
                                 glyphes[j] + " " + noms[j]).PadRight(36);
-                pts.Add((m, paire + DegresMin(m) + " " + NomsSignes[SigneDe(m)] + occ));
+                pts.Add((m, paire + DegresMin(m) + " " + Textes.T(NomsSignes[SigneDe(m)]) + occ));
             }
         pts.Sort((a, b) => a.lon.CompareTo(b.lon));
-        res.Add("Points médians — milieu du plus petit arc entre deux corps." +
-                (inv ? " (hémisphère sud : zodiaque inversé)" : ""));
-        res.Add("Orbe d'occupation : 1°30' — " + occupes + " point(s) occupé(s) sur " +
-                pts.Count + ".");
+        res.Add(Textes.T("Points médians — milieu du plus petit arc entre deux corps.") +
+                (inv ? Textes.T(" (hémisphère sud : zodiaque inversé)") : ""));
+        res.Add(string.Format(Textes.T("Orbe d'occupation : 1°30' — {0} point(s) occupé(s) sur {1}."), occupes, pts.Count));
         res.Add("");
         foreach (var p in pts) res.Add(p.ligne);
         return res;

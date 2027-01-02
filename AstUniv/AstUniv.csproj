@@ -23,6 +23,7 @@
   <ItemGroup>
     <!-- animaux du zodiaque tibetain, embarques dans l'exe -->
     <!-- Seules les images animal_*.png sont utilisees par le programme actuel. -->
+    <EmbeddedResource Include="lang-en.json" LogicalName="AstUniv.lang-en.json" />
     <EmbeddedResource Include="ImagesAnimaux\animal_*.png" />
     <!-- medaillons des cinq agents (jungwa) tibetains/chinois :
          Bois (rectangle vert), Feu (triangle rouge), Terre (carre jaune),
@@ -81,6 +82,7 @@
     <Content Remove="Manuel.pdf" />
     <Content Remove="Documentation\ManuelUtilisateur.html" />
     <Content Remove="Textes\Chinois\LIRE-MOI.txt" />
+    <Content Remove="Textes\Chinois\LIRE-MOI-EN.txt" />
     <EmbeddedResource Remove="ImagesAnimaux\01-souris.png" />
     <EmbeddedResource Remove="ImagesAnimaux\02-boeuf.png" />
     <EmbeddedResource Remove="ImagesAnimaux\03-tigre.png" />
@@ -97,6 +99,7 @@
     <None Remove="Manuel.pdf" />
     <None Remove="Documentation\ManuelUtilisateur.html" />
     <None Remove="Textes\Chinois\LIRE-MOI.txt" />
+    <None Remove="Textes\Chinois\LIRE-MOI-EN.txt" />
     <None Remove="ImagesAnimaux\01-souris.png" />
     <None Remove="ImagesAnimaux\02-boeuf.png" />
     <None Remove="ImagesAnimaux\03-tigre.png" />

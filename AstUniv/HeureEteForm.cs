@@ -19,7 +19,7 @@ public class HeureEteForm : Form
 
     public HeureEteForm()
     {
-        Text = "Heures d'\u00e9t\u00e9 \u2014 v\u00e9rification";
+        Text = Textes.T("Heures d'\u00e9t\u00e9") + " \u2014 " + Textes.T("v\u00e9rification");
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         StartPosition = FormStartPosition.CenterParent;
         FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -30,7 +30,7 @@ public class HeureEteForm : Form
 
         var lbl = new Label
         {
-            Text = "Fuseau horaire IANA (ex. Europe/Zurich, Europe/Paris) :",
+            Text = Textes.T("Fuseau horaire IANA (ex. Europe/Zurich, Europe/Paris) :"),
             Left = 12, Top = 14, AutoSize = true
         };
         edFuseau.Left = 12; edFuseau.Top = 34; edFuseau.Width = 300;
@@ -38,18 +38,18 @@ public class HeureEteForm : Form
 
         var lblAn = new Label
         {
-            Text = "Ann\u00e9es (de \u2026 \u00e0 \u2026) :",
+            Text = Textes.T("Ann\u00e9es (de \u2026 \u00e0 \u2026) :"),
             Left = 12, Top = 66, AutoSize = true
         };
         edAn1.Left = 12; edAn1.Top = 88; edAn1.Width = 70;
         edAn1.Minimum = 1500; edAn1.Maximum = 2100; edAn1.Value = 1900;
-        var lblA = new Label { Text = "\u00e0", Left = 90, Top = 90, AutoSize = true };
+        var lblA = new Label { Text = Textes.T("\u00e0"), Left = 90, Top = 90, AutoSize = true };
         edAn2.Left = 110; edAn2.Top = 88; edAn2.Width = 70;
         edAn2.Minimum = 1500; edAn2.Maximum = 2100; edAn2.Value = 2030;
 
         var bAff = new Button
         {
-            Text = "Afficher le tableau",
+            Text = Textes.T("Afficher le tableau"),
             Left = 12, Top = 126, Width = 160, Height = 30
         };
         bAff.Click += (s, e) => Afficher();
@@ -63,28 +63,28 @@ public class HeureEteForm : Form
         string fuseau = edFuseau.Text.Trim();
         if (fuseau == "")
         {
-            MessageBox.Show(this, "Saisissez un fuseau horaire IANA (ex. Europe/Zurich).",
-                            "Heures d'\u00e9t\u00e9");
+            MessageBox.Show(this, Textes.T("Saisissez un fuseau horaire IANA (ex. Europe/Zurich)."),
+                            Textes.T("Heures d'\u00e9t\u00e9"));
             return;
         }
         int an1 = (int)edAn1.Value, an2 = (int)edAn2.Value;
         if (an2 < an1) (an1, an2) = (an2, an1);
         if (an2 - an1 > 300)
         {
-            MessageBox.Show(this, "Plage trop large : 300 ann\u00e9es au maximum.",
-                            "Heures d'\u00e9t\u00e9");
+            MessageBox.Show(this, Textes.T("Plage trop large : 300 ann\u00e9es au maximum."),
+                            Textes.T("Heures d'\u00e9t\u00e9"));
             return;
         }
 
         var lignes = new List<string>
         {
-            "\u2500\u2500 HEURES D'\u00c9T\u00c9 \u2014 " + fuseau + " \u2500\u2500 de " + an1 + " \u00e0 " + an2
+            string.Format(Textes.T("\u2500\u2500 HEURES D'\u00c9T\u00c9 \u2014 {0} \u2500\u2500 de {1} \u00e0 {2}"), fuseau, an1, an2)
         };
 
         // periodes sans heure d'ete imposees par la table interne,
         // AVANT la table du systeme (source : IANA tzdata)
         string per = Calcul.PeriodesSansHeureEteTxt(fuseau);
-        if (per != "") lignes.Add("Table interne (sans HE, avant la table du syst\u00e8me) : " + per);
+        if (per != "") lignes.Add(Textes.T("Table interne (sans HE, avant la table du syst\u00e8me) : ") + per);
 
         // annee par annee, exactement la logique des themes (Calcul.HeureLocale)
         bool fuseauOk = true;
@@ -94,32 +94,32 @@ public class HeureEteForm : Form
                                     out double h1, out int e1))
             {
                 lignes.Add("");
-                lignes.Add("Fuseau \u00ab " + fuseau + " \u00bb inconnu du syst\u00e8me : v\u00e9rifiez l'orthographe");
-                lignes.Add("(ex. Europe/Zurich, Europe/Paris, America/New_York).");
+                lignes.Add(string.Format(Textes.T("Fuseau \u00ab {0} \u00bb inconnu du syst\u00e8me : v\u00e9rifiez l'orthographe"), fuseau));
+                lignes.Add(Textes.T("(ex. Europe/Zurich, Europe/Paris, America/New_York)."));
                 fuseauOk = false;
                 break;
             }
             Calcul.HeureLocale(0, 0, fuseau, new DateTime(an, 7, 1), out _, out int e7);
-            string hiver = "TU" + (h1 >= 0 ? "+" : "") + h1.ToString("0.##");
+            string hiver = Textes.T("TU") + (h1 >= 0 ? "+" : "") + h1.ToString("0.##");
             if (e1 == 1 && e7 == 1)
-                lignes.Add(an + " \u2014 HE TOUTE L'ANN\u00c9E (" + hiver + ") \u2014 cas particulier, \u00e0 v\u00e9rifier");
+                lignes.Add(string.Format(Textes.T("{0} \u2014 HE TOUTE L'ANN\u00c9E ({1}) \u2014 cas particulier, \u00e0 v\u00e9rifier"), an, hiver));
             else if (e7 == 1)
-                lignes.Add(an + " \u2014 hiver " + hiver + ", \u00e9t\u00e9 TU" +
-                           (h1 + e7 >= 0 ? "+" : "") + (h1 + e7).ToString("0.##"));
+                lignes.Add(string.Format(Textes.T("{0} \u2014 hiver {1}, \u00e9t\u00e9 TU{2}"), an, hiver,
+                           (h1 + e7 >= 0 ? "+" : "") + (h1 + e7).ToString("0.##")));
             else
-                lignes.Add(an + " \u2014 heure fixe " + hiver + " (pas d'heure d'\u00e9t\u00e9)");
+                lignes.Add(string.Format(Textes.T("{0} \u2014 heure fixe {1} (pas d'heure d'\u00e9t\u00e9)"), an, hiver));
         }
 
         if (fuseauOk)
         {
             lignes.Add("");
-            lignes.Add(" Lecture : le 1er janvier repr\u00e9sente l'hiver, le 1er juillet l'\u00e9t\u00e9 ;");
-            lignes.Add(" les ann\u00e9es de transition exacte (guerre, ajustements) peuvent");
-            lignes.Add(" diff\u00e9rer de quelques mois. Source de v\u00e9rification conseill\u00e9e :");
-            lignes.Add(" M. Gabriel, \u00ab Trait\u00e9 de l'Heure dans le monde \u00bb (La Grande");
-            lignes.Add(" Conjonction), et la base IANA tzdata pour les \u00e9poques modernes.");
+            lignes.Add(Textes.T(" Lecture : le 1er janvier repr\u00e9sente l'hiver, le 1er juillet l'\u00e9t\u00e9 ;"));
+            lignes.Add(Textes.T(" les ann\u00e9es de transition exacte (guerre, ajustements) peuvent"));
+            lignes.Add(Textes.T(" diff\u00e9rer de quelques mois. Source de v\u00e9rification conseill\u00e9e :"));
+            lignes.Add(Textes.T(" M. Gabriel, \u00ab Trait\u00e9 de l'Heure dans le monde \u00bb (La Grande"));
+            lignes.Add(Textes.T(" Conjonction), et la base IANA tzdata pour les \u00e9poques modernes."));
         }
 
-        new DirectionsForm("Heures d'\u00e9t\u00e9 \u2014 " + fuseau, lignes, true).Show(this);
+        new DirectionsForm(Textes.T("Heures d'\u00e9t\u00e9") + " \u2014 " + fuseau, lignes, true).Show(this);
     }
 }

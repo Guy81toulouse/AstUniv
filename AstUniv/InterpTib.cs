@@ -55,23 +55,23 @@ public static class InterpTib
     {
         var r = new List<string>
         {
-            "Gyoukar " + (g + 1) + "/27 : " + Calcul.GyoukarTib[g] + " (" +
-                Calcul.GyoukarSkt[g] + ") — " + GyNomCornu[g],
-            "Maître : " + Calcul.GyoukarMaitre[g] + " — Élément : " + Gyelem[g] +
-                " — Qualité : " + GyQual[g],
+            string.Format(Textes.T("Gyoukar {0}/27 : {1} ({2}) — {3}"),
+                g + 1, Calcul.GyoukarTib[g], Calcul.GyoukarSkt[g], GyNomCornu[g]),
+            string.Format(Textes.T("Maître : {0} — Élément : {1} — Qualité : {2}"),
+                Textes.T(Calcul.GyoukarMaitre[g]), Textes.T(Gyelem[g]), Textes.T(GyQual[g])),
             ""
         };
         string natal = TexteGyoukar(g);
         if (natal != "")
         {
-            r.Add("Texte personnel de la demeure (fichier Gyoukar.txt) :");
+            r.Add(Textes.T("Texte personnel de la demeure (fichier Gyoukar.txt) :"));
             r.Add("");
             r.Add(natal);
             r.Add("");
         }
-        r.Add(AvisRetrait);
-        r.Add("(actions favorables du calendrier : interprétation non incluse ;");
-        r.Add("remplacement traditionnel ou texte personnel en préparation)");
+        r.Add(Textes.T(AvisRetrait));
+        r.Add(Textes.T("(actions favorables du calendrier : interprétation non incluse ;"));
+        r.Add(Textes.T("remplacement traditionnel ou texte personnel en préparation)"));
         return r;
     }
 
@@ -91,24 +91,30 @@ public static class InterpTib
         int an = (((anTib - 4) % 12) + 12) % 12;
         var r = new List<string>
         {
-            "Année tibétaine " + anTib + " : " + Calcul.ElementsTib[el] + " " +
-                Calcul.AnimauxTib[an],
+            string.Format(Textes.T("Année tibétaine {0} : {1} {2}"), anTib,
+                Textes.T(Calcul.ElementsTib[el]), Textes.T(Calcul.AnimauxTib[an])),
             "",
-            "Élément " + Calcul.ElementsTib[el] + " — " + ElemCarac[el],
+            string.Format(Textes.T("Élément {0} — {1}"),
+                Textes.T(Calcul.ElementsTib[el]), Textes.T(ElemCarac[el])),
             "",
-            AvisRetrait,
+            Textes.T(AvisRetrait),
             "",
-            "Les cinq forces de l'année de naissance :"
+            Textes.T("Les cinq forces de l'année de naissance :")
         };
         var f5 = Calcul.CinqForces(anTib);
-        r.Add("  Sok (vitalité) : " + Calcul.ElementsTib[f5.sok] + " — " + ElemCarac[f5.sok]);
-        r.Add("  Lüs (corps) : " + Calcul.ElementsTib[f5.lus] + " — " + ElemCarac[f5.lus]);
-        r.Add("  Wangtang (pouvoir) : " + Calcul.ElementsTib[f5.wang] + " — " + ElemCarac[f5.wang]);
-        r.Add("  Lungta (chance) : " + Calcul.ElementsTib[f5.lungta] + " — " + ElemCarac[f5.lungta]);
-        r.Add("  La (esprit de vie) : " + Calcul.ElementsTib[f5.la] + " — " + ElemCarac[f5.la]);
+        r.Add(string.Format(Textes.T("  Sok (vitalité) : {0} — {1}"),
+            Textes.T(Calcul.ElementsTib[f5.sok]), Textes.T(ElemCarac[f5.sok])));
+        r.Add(string.Format(Textes.T("  Lüs (corps) : {0} — {1}"),
+            Textes.T(Calcul.ElementsTib[f5.lus]), Textes.T(ElemCarac[f5.lus])));
+        r.Add(string.Format(Textes.T("  Wangtang (pouvoir) : {0} — {1}"),
+            Textes.T(Calcul.ElementsTib[f5.wang]), Textes.T(ElemCarac[f5.wang])));
+        r.Add(string.Format(Textes.T("  Lungta (chance) : {0} — {1}"),
+            Textes.T(Calcul.ElementsTib[f5.lungta]), Textes.T(ElemCarac[f5.lungta])));
+        r.Add(string.Format(Textes.T("  La (esprit de vie) : {0} — {1}"),
+            Textes.T(Calcul.ElementsTib[f5.la]), Textes.T(ElemCarac[f5.la])));
         r.Add("");
-        r.Add("(correspondances : tradition du Béryl Blanc ; texte de caractère retiré");
-        r.Add("en attendant l'autorisation — Tibetan Buddhist Encyclopedia)");
+        r.Add(Textes.T("(correspondances : tradition du Béryl Blanc ; texte de caractère retiré"));
+        r.Add(Textes.T("en attendant l'autorisation — Tibetan Buddhist Encyclopedia)"));
         return r;
     }
 
@@ -176,31 +182,32 @@ public static class InterpTib
 
     static List<string> FicheAnimal(int an, string entete)
     {
+        string pol = AnPolar[an], cat = AnCat[an];   // comparaisons sur le brut FR
         return new List<string>
         {
             entete,
             "",
-            AvisRetrait,
+            Textes.T(AvisRetrait),
             "",
-            "Force de vie de l'animal : " + AnForce[an] +
-                " (\u00e9l\u00e9ment propre de l'animal, distinct de l'\u00e9l\u00e9ment de",
-            "l'ann\u00e9e)",
-            "Polarit\u00e9 : " + AnPolar[an] +
-                (AnPolar[an] == "masculin"
-                    ? " (m\u00e9thode : stable, peu sensible, travaille r\u00e9guli\u00e8rement)"
-                    : " (sagesse : sensible, cr\u00e9atif, s'adapte vite)"),
-            "Cat\u00e9gorie : " + AnCat[an] +
-                (AnCat[an] == "Puissant" ? " (fort, ambitieux, temp\u00e9ramentel)"
-                 : AnCat[an] == "Moyen" ? " (intellectuel, brillant)"
-                 : " (sensible, artiste, perspicace, sans h\u00e2te)"),
-            "Partenaires favorables (triade) : " + AnAmis[an],
-            "Partenaires d\u00e9favorables (opposition) : " + AnEnnemis[an],
-            "Jour de la semaine favorable : " + AnJourBon[an],
-            "Jour de la semaine d\u00e9favorable : " + AnJourMauvais[an],
+            string.Format(Textes.T("Force de vie de l'animal : {0} (élément propre de l'animal, distinct de l'élément de"),
+                Textes.T(AnForce[an])),
+            Textes.T("l'année)"),
+            string.Format(Textes.T("Polarité : {0}"), Textes.T(pol)) +
+                (pol == "masculin"
+                    ? Textes.T(" (méthode : stable, peu sensible, travaille régulièrement)")
+                    : Textes.T(" (sagesse : sensible, créatif, s'adapte vite)")),
+            string.Format(Textes.T("Catégorie : {0}"), Textes.T(cat)) +
+                (cat == "Puissant" ? Textes.T(" (fort, ambitieux, tempéramentel)")
+                 : cat == "Moyen" ? Textes.T(" (intellectuel, brillant)")
+                 : Textes.T(" (sensible, artiste, perspicace, sans hâte)")),
+            string.Format(Textes.T("Partenaires favorables (triade) : {0}"), Textes.T(AnAmis[an])),
+            string.Format(Textes.T("Partenaires défavorables (opposition) : {0}"), Textes.T(AnEnnemis[an])),
+            string.Format(Textes.T("Jour de la semaine favorable : {0}"), Textes.T(AnJourBon[an])),
+            string.Format(Textes.T("Jour de la semaine défavorable : {0}"), Textes.T(AnJourMauvais[an])),
             "",
-            "(triades et oppositions : r\u00e8gles du bag rtsis ; \u00e9l\u00e9ment de",
-            "force de vie, polarit\u00e9 et cat\u00e9gories : tradition ; jours de la",
-            "semaine : table de Berzin confirm\u00e9e par divinologue.com)"
+            Textes.T("(triades et oppositions : règles du bag rtsis ; élément de"),
+            Textes.T("force de vie, polarité et catégories : tradition ; jours de la"),
+            Textes.T("semaine : table de Berzin confirmée par divinologue.com)")
         };
     }
 
@@ -248,7 +255,7 @@ public static class InterpTib
         int idx = Array.IndexOf(Calcul.AnimauxTib, nom);
         if (idx < 0) return "";
         return dicoSignes.TryGetValue(nom, out var t) && t.Trim() != ""
-            ? t : AvisRetrait;
+            ? t : Textes.T(AvisRetrait);
     }
 
     // fiche complete du signe animal de l'annee tibetaine (fenetre
@@ -260,9 +267,9 @@ public static class InterpTib
         string el = Calcul.ElementsTib[Calcul.ElementAnneeTib(anTib)];
         var lignes = new List<string>
         {
-            "── SIGNE ANIMAL (ANNÉE TIBÉTAINE " + anTib + ") ──",
+            string.Format(Textes.T("── SIGNE ANIMAL (ANNÉE TIBÉTAINE {0}) ──"), anTib),
             "",
-            "  " + el + " — " + nom,
+            "  " + Textes.T(el) + " — " + Textes.T(nom),
             ""
         };
         foreach (var p in TexteSigne(nom).Split('\n'))
@@ -274,20 +281,17 @@ public static class InterpTib
     {
         int an = (((anTib - 4) % 12) + 12) % 12;
         int el = Calcul.ElementAnneeTib(anTib);
-        return FicheAnimal(an, "Ann\u00e9e tib\u00e9taine " + anTib + " : " +
-            Calcul.ElementsTib[el] + " " + Calcul.AnimauxTib[an]);
+        return FicheAnimal(an, string.Format(Textes.T("Année tibétaine {0} : {1} {2}"), anTib,
+            Textes.T(Calcul.ElementsTib[el]), Textes.T(Calcul.AnimauxTib[an])));
     }
 
     public static List<string> AnimalDuJourInterpretation(int animalJour)
     {
-        var res = FicheAnimal(animalJour, "Animal du jour lunaire : " +
-            Calcul.AnimauxTib[animalJour]);
-        res.Insert(1,
-            "Chaque jour lunaire est gouvern\u00e9 par un animal ; " +
-            AnJourBon[animalJour].Split(' ')[0] +
-            " est le jour de la semaine le plus favorable pour les activit\u00e9s " +
-            "de ce jour-l\u00e0, " + AnJourMauvais[animalJour].Split(' ')[0] +
-            " le plus d\u00e9favorable.");
+        var res = FicheAnimal(animalJour, string.Format(Textes.T("Animal du jour lunaire : {0}"),
+            Textes.T(Calcul.AnimauxTib[animalJour])));
+        res.Insert(1, string.Format(Textes.T("Chaque jour lunaire est gouverné par un animal ; {0} est le jour de la semaine le plus favorable pour les activités de ce jour-là, {1} le plus défavorable."),
+            Textes.T(AnJourBon[animalJour]).Split(' ')[0],
+            Textes.T(AnJourMauvais[animalJour]).Split(' ')[0]));
         return res;
     }
 
@@ -296,8 +300,8 @@ public static class InterpTib
     // ligne sur le jour de la semaine
     public static List<string> AnimalZodiaqueInterpretation(int an)
     {
-        return FicheAnimal(an, "Animal du zodiaque tib\u00e9tain : " +
-            Calcul.AnimauxTib[an]);
+        return FicheAnimal(an, string.Format(Textes.T("Animal du zodiaque tibétain : {0}"),
+            Textes.T(Calcul.AnimauxTib[an])));
     }
 
     // ---- interpretation des huit parkhas (trigrammes du I Ching / ----
@@ -310,11 +314,12 @@ public static class InterpTib
     {
         return new List<string>
         {
-            "Interpr\u00e9tation du parkha :",
-            "  Trigramme : " + Calcul.Parkhas[pk] + " (" + PkFamille[pk] + ")",
-            "  Nature : " + Calcul.ParkhasElement[pk] +
-                " \u2014 direction " + Calcul.ParkhasDirection[pk],
-            "  " + AvisRetrait
+            Textes.T("Interprétation du parkha :"),
+            string.Format(Textes.T("  Trigramme : {0} ({1})"),
+                Calcul.Parkhas[pk], Textes.T(PkFamille[pk])),
+            string.Format(Textes.T("  Nature : {0} — direction {1}"),
+                Textes.T(Calcul.ParkhasElement[pk]), Textes.T(Calcul.ParkhasDirection[pk])),
+            "  " + Textes.T(AvisRetrait)
         };
     }
 
@@ -363,13 +368,13 @@ public static class InterpTib
     {
         switch (jour)
         {
-            case 1:  return "commun à toutes les écoles : début des activités pacifiques";
-            case 8:  return "toutes les écoles + uposatha (2 véhicules)";
-            case 10: return "Nyingma (Gourou Rinpoche), célébré par toutes les écoles";
-            case 15: return "toutes les écoles (Amitabha) + sojong (Gelug) + uposatha";
-            case 25: return "Nyingma et Kagyü (tsog des dakinis)";
-            case 29: return "Nyingma, Kagyü et Gelug (dharmapalas, Mahakala) ; nettoyage avant Losar";
-            case 30: return "toutes les écoles + uposatha (2 véhicules)";
+            case 1:  return Textes.T("commun à toutes les écoles : début des activités pacifiques");
+            case 8:  return Textes.T("toutes les écoles + uposatha (2 véhicules)");
+            case 10: return Textes.T("Nyingma (Gourou Rinpoche), célébré par toutes les écoles");
+            case 15: return Textes.T("toutes les écoles (Amitabha) + sojong (Gelug) + uposatha");
+            case 25: return Textes.T("Nyingma et Kagyü (tsog des dakinis)");
+            case 29: return Textes.T("Nyingma, Kagyü et Gelug (dharmapalas, Mahakala) ; nettoyage avant Losar");
+            case 30: return Textes.T("toutes les écoles + uposatha (2 véhicules)");
             default: return "";
         }
     }
@@ -378,19 +383,19 @@ public static class InterpTib
     {
         return new List<string>
         {
-            "Répartition selon les écoles :",
+            Textes.T("Répartition selon les écoles :"),
             "",
-            "Jour  École(s)                          Pratique",
+            Textes.T("Jour  École(s)                          Pratique"),
             "----  ----------------------------------------------------------",
-            "1     toutes les écoles                 début des activités pacifiques",
-            "8     toutes + uposatha (2 véhicules)   Tara, bouddha de Médecine",
-            "10    Nyingma (célébré par toutes)      Gourou Rinpoché, Padmasambhava",
-            "15    toutes, Amitabha, sojong (Gelug)  pleine lune, Amitabha, Shakyamouni",
-            "25    Nyingma, Kagyü                    dakinis, tsog",
-            "29    Nyingma, Kagyü, Gelug             dharmapalas, Mahakala",
-            "30    toutes + uposatha (2 véhicules)   nouvelle lune, Shakyamouni",
+            Textes.T("1     toutes les écoles                 début des activités pacifiques"),
+            Textes.T("8     toutes + uposatha (2 véhicules)   Tara, bouddha de Médecine"),
+            Textes.T("10    Nyingma (célébré par toutes)      Gourou Rinpoché, Padmasambhava"),
+            Textes.T("15    toutes, Amitabha, sojong (Gelug)  pleine lune, Amitabha, Shakyamouni"),
+            Textes.T("25    Nyingma, Kagyü                    dakinis, tsog"),
+            Textes.T("29    Nyingma, Kagyü, Gelug             dharmapalas, Mahakala"),
+            Textes.T("30    toutes + uposatha (2 véhicules)   nouvelle lune, Shakyamouni"),
             "",
-            "(les quatre grands düchen sont communs à toutes les traditions)"
+            Textes.T("(les quatre grands düchen sont communs à toutes les traditions)")
         };
     }
 
@@ -399,39 +404,39 @@ public static class InterpTib
         string prat = jour >= 1 && jour <= 30 ? PratiqueJour[jour - 1] : "—";
         var l = new List<string>
         {
-            "Année tibétaine " + anTib + " (" +
-                Calcul.AnimauxTib[(((anTib - 4) % 12) + 12) % 12] + " de " +
-                Calcul.ElementsTib[Calcul.ElementAnneeTib(anTib)] + ")",
-            "Jour lunaire " + jour + " : " + prat,
+            string.Format(Textes.T("Année tibétaine {0} ({1} de {2})"), anTib,
+                Textes.T(Calcul.AnimauxTib[(((anTib - 4) % 12) + 12) % 12]),
+                Textes.T(Calcul.ElementsTib[Calcul.ElementAnneeTib(anTib)])),
+            string.Format(Textes.T("Jour lunaire {0} : {1}"), jour, Textes.T(prat)),
         };
         string eco = EcolesDuJour(jour);
-        if (eco != "") l.Add("Écoles : " + eco);
+        if (eco != "") l.Add(Textes.T("Écoles : ") + eco);
         l.Add("");
         l.AddRange(SectionsEcoles());
         l.AddRange(new List<string>
         {
-            "Journées de pratique du mois lunaire :",
-            "  8e jour  : Tara (Drolma) et bouddha de Médecine — santé, compassion",
-            "  10e jour : Gourou Rinpoché (Padmasambhava) — journée du gourou,",
-            "             sadhanas du maître, tantras du père",
-            "  15e jour : pleine lune — Amitabha (4 écoles), Shakyamouni,",
-            "             les grands festivals (düchen) tombent un 15e jour",
-            "  25e jour : dakinis (khandro, Yeshe Tsogyal) — tantras de la mère,",
-            "             offrande du tsog",
-            "  29e jour : dharmapalas (Mahakala, Palden Lhamo) — protection,",
-            "             offrandes aux gardiens, nettoyage",
-            "  30e jour : nouvelle lune — Shakyamouni, dédicace des mérites",
-            "             du mois écoulé, activités d'abandon",
+            Textes.T("Journées de pratique du mois lunaire :"),
+            Textes.T("  8e jour  : Tara (Drolma) et bouddha de Médecine — santé, compassion"),
+            Textes.T("  10e jour : Gourou Rinpoché (Padmasambhava) — journée du gourou,"),
+            Textes.T("             sadhanas du maître, tantras du père"),
+            Textes.T("  15e jour : pleine lune — Amitabha (4 écoles), Shakyamouni,"),
+            Textes.T("             les grands festivals (düchen) tombent un 15e jour"),
+            Textes.T("  25e jour : dakinis (khandro, Yeshe Tsogyal) — tantras de la mère,"),
+            Textes.T("             offrande du tsog"),
+            Textes.T("  29e jour : dharmapalas (Mahakala, Palden Lhamo) — protection,"),
+            Textes.T("             offrandes aux gardiens, nettoyage"),
+            Textes.T("  30e jour : nouvelle lune — Shakyamouni, dédicace des mérites"),
+            Textes.T("             du mois écoulé, activités d'abandon"),
             "",
-            "Les quatre grands düchen de l'année :",
-            "  Chotrul Düchen  — 15e jour du 1er mois",
-            "  Saga Dawa       — 15e jour du 4e mois",
-            "  Chökor Düchen   — 4e jour du 6e mois",
-            "  Lhabab Düchen   — 22e jour du 9e mois",
+            Textes.T("Les quatre grands düchen de l'année :"),
+            Textes.T("  Chotrul Düchen  — 15e jour du 1er mois"),
+            Textes.T("  Saga Dawa       — 15e jour du 4e mois"),
+            Textes.T("  Chökor Düchen   — 4e jour du 6e mois"),
+            Textes.T("  Lhabab Düchen   — 22e jour du 9e mois"),
             "",
-            "(jours doubles et jours omis du calendrier tibétain : la",
-            " correspondance avec le calendrier civil peut décaler d'un",
-            " jour — se référer au jour lunaire affiché sur la carte)"
+            Textes.T("(jours doubles et jours omis du calendrier tibétain : la"),
+            Textes.T(" correspondance avec le calendrier civil peut décaler d'un"),
+            Textes.T(" jour — se référer au jour lunaire affiché sur la carte)")
         });
         return l;
     }
@@ -443,10 +448,9 @@ public static class InterpTib
     {
         var l = new List<string>
         {
-            "Calendrier des pratiques bouddhistes — " +
-                mois.ToString("00") + "/" + annee,
-            "(journee tibetaine de 5 h a 5 h ; jours doubles et jours",
-            " omis du calendrier tibetain indiques entre parentheses)",
+            string.Format(Textes.T("Calendrier des pratiques bouddhistes — {0:00}/{1}"), mois, annee),
+            Textes.T("(journee tibetaine de 5 h a 5 h ; jours doubles et jours"),
+            Textes.T(" omis du calendrier tibetain indiques entre parentheses)"),
             ""
         };
         int nb = DateTime.DaysInMonth(annee, mois);
@@ -465,17 +469,15 @@ public static class InterpTib
                 int elem = d.Mois >= 11
                     ? (Calcul.ElementAnneeTib(d.Annee + 1) + 1) % 5
                     : (Calcul.ElementAnneeTib(d.Annee) + 2 + (d.Mois - 1) / 2) % 5;
-                string occ = d.MoisBissextile ? "mois double (1re occurrence)"
-                           : (d.Occurrence == 2 ? "2e occurrence" : "");
+                string occ = d.MoisBissextile ? Textes.T("mois double (1re occurrence)")
+                           : (d.Occurrence == 2 ? Textes.T("2e occurrence") : "");
                 attente = new List<string>
                 {
-                    "Mois tibétain " + d.Mois + " (" +
-                        Calcul.AnimauxTib[animal] + " de " +
-                        Calcul.ElementsTib[elem] +
-                        (occ == "" ? "" : ", " + occ) +
-                        ") — année tibétaine " + d.Annee + " (" +
-                        Calcul.AnimauxTib[(((d.Annee - 4) % 12) + 12) % 12] + " de " +
-                        Calcul.ElementsTib[Calcul.ElementAnneeTib(d.Annee)] + ")",
+                    string.Format(Textes.T("Mois tibétain {0} ({1} de {2}{3}) — année tibétaine {4} ({5} de {6})"),
+                        d.Mois, Textes.T(Calcul.AnimauxTib[animal]), Textes.T(Calcul.ElementsTib[elem]),
+                        occ == "" ? "" : ", " + occ, d.Annee,
+                        Textes.T(Calcul.AnimauxTib[(((d.Annee - 4) % 12) + 12) % 12]),
+                        Textes.T(Calcul.ElementsTib[Calcul.ElementAnneeTib(d.Annee)])),
                     ""
                 };
             }
@@ -487,20 +489,20 @@ public static class InterpTib
                 l.AddRange(attente);
                 attente = new List<string>();
             }
-            string flag = d.JourDouble ? " (jour double)"
-                        : (d.JourPrecedentOmis ? " (jour précédent omis)" : "");
+            string flag = d.JourDouble ? Textes.T(" (jour double)")
+                        : (d.JourPrecedentOmis ? Textes.T(" (jour précédent omis)") : "");
             string eco = EcolesDuJour(d.Jour);
-            l.Add(j.ToString("00") + "/" + mois.ToString("00") +
-                  "  *  jour lunaire " + d.Jour + flag + " : " + prat +
-                  (eco == "" ? "" : "  — " + eco));
+            l.Add(string.Format(Textes.T("{0:00}/{1:00}  *  jour lunaire {2}{3} : {4}{5}"),
+                j, mois, d.Jour, flag, Textes.T(prat),
+                eco == "" ? "" : "  — " + eco));
         }
         if (attente.Count > 0)
-            l.Add("(aucune journée de pratique sur ce mois civil)");
+            l.Add(Textes.T("(aucune journée de pratique sur ce mois civil)"));
         l.AddRange(SectionsEcoles());
         l.Add("");
-        l.Add("* journée de pratique : 8e Tara/Médecine, 10e Gourou");
-        l.Add("  Rinpoché, 15e pleine lune, 25e dakinis, 29e dharmapalas,");
-        l.Add("  30e nouvelle lune");
+        l.Add(Textes.T("* journée de pratique : 8e Tara/Médecine, 10e Gourou"));
+        l.Add(Textes.T("  Rinpoché, 15e pleine lune, 25e dakinis, 29e dharmapalas,"));
+        l.Add(Textes.T("  30e nouvelle lune"));
         return l;
     }
 }

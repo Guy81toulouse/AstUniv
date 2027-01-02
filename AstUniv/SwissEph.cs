@@ -116,9 +116,7 @@ public static class SwissEph
         hDll = File.Exists(local) ? LoadLibrary(local) : LoadLibrary(nomDll);
         if (hDll == IntPtr.Zero)
         {
-            Erreur = nomDll + " introuvable (erreur Win32 " + Marshal.GetLastWin32Error() + ")." +
-                     " Placez la " + nomDll + " a cote de AstUniv.exe ; elle est copiee" +
-                     " automatiquement a la compilation, depuis le dossier du projet.";
+            Erreur = string.Format(Textes.T("{0} introuvable (erreur Win32 {1}). Placez la {0} a cote de AstUniv.exe ; elle est copiee automatiquement a la compilation, depuis le dossier du projet."), nomDll, Marshal.GetLastWin32Error());
             return false;
         }
 
@@ -150,12 +148,7 @@ public static class SwissEph
         if (!fct.ContainsKey("setpath")) manquants.Add("swe_set_ephe_path");
         if (!fct.ContainsKey("close")) manquants.Add("swe_close");
 
-        Erreur = nomDll + " est chargee, mais les fonctions attendues n'ont pas ete trouvees :\n" +
-                 "  " + string.Join(", ", manquants) + "\n\n" +
-                 "Exports de la DLL : " + DiagExports() + "\n\n" +
-                 "Cette DLL n'est probablement pas la Swiss Ephemeris prevue.\n" +
-                 "Placez la " + nomDll + " officielle (Swiss Ephemeris, Astrodienst) a cote de AstUniv.exe,\n" +
-                 "puis envoyez-moi une capture de ce message.";
+        Erreur = string.Format(Textes.T("{0} est chargee, mais les fonctions attendues n'ont pas ete trouvees :\n  {1}\n\nExports de la DLL : {2}\n\nCette DLL n'est probablement pas la Swiss Ephemeris prevue.\nPlacez la {0} officielle (Swiss Ephemeris, Astrodienst) a cote de AstUniv.exe,\npuis envoyez-moi une capture de ce message."), nomDll, string.Join(", ", manquants), DiagExports());
         return false;
     }
 
@@ -279,7 +272,7 @@ public static class SwissEph
             }
         }
         if (liste.Count == 0)
-            return exports.Count + " export(s) au total, aucun ne contient julday/calc/houses/ephe";
+            return string.Format(Textes.T("{0} export(s) au total, aucun ne contient julday/calc/houses/ephe"), exports.Count);
         return string.Join(", ", liste);
     }
 
